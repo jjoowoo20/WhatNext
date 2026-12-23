@@ -1,11 +1,13 @@
-String formatWon(int won) {
-  if (won == 0) return '무료';
+String formatAmount(int won) {
   final digits = won.toString().replaceAllMapped(
     RegExp(r'\B(?=(\d{3})+$)'),
     (_) => ',',
   );
   return '$digits원';
 }
+
+/// 활동 하나의 가격. 0원은 무료로 표시한다.
+String formatWon(int won) => won == 0 ? '무료' : formatAmount(won);
 
 String formatMinutes(int minutes) {
   final hours = minutes ~/ 60;

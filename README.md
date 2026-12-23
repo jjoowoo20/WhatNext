@@ -43,7 +43,7 @@ lib/
   core/          테마, 서버 주소 등 공통 설정
   models/        활동, 상황, 사용자 모델
   data/          데이터 불러오기, 서버 통신
-  services/      추천 로직
+  services/      추천 점수, 통계 계산
   features/      화면별 코드 (shell, auth, home, result, records, favorites, explore, roulette, stats, my)
   widgets/       공용 위젯
 server/          Node.js 서버와 MySQL 테이블
@@ -57,7 +57,8 @@ server/          Node.js 서버와 MySQL 테이블
 - [x] 2차: 활동 기록, 후기와 별점, 즐겨찾기
 - [ ] 2차: 사진 등록
 - [ ] 3차: 주변 장소 검색, 지도, 날씨 연동
-- [ ] 4차: 취향 분석, 통계 그래프, 애니메이션
+- [x] 4차: 통계 그래프
+- [ ] 4차: 취향 분석, 애니메이션
 
 ## 추천 방식
 

@@ -79,7 +79,7 @@ class _MainShellState extends State<MainShell> {
           ),
           const ExploreScreen(),
           RouletteScreen(items: _rouletteItems, onRecord: _recordActivity),
-          const StatsScreen(),
+          StatsScreen(auth: widget.auth, records: widget.records),
           MyScreen(
             auth: widget.auth,
             records: widget.records,

@@ -3,6 +3,7 @@ import 'package:whatnext/core/formatters.dart';
 
 void main() {
   test('비용, 시간, 날짜를 읽기 쉽게 표시한다', () {
+    expect(formatAmount(0), '0원');
     expect(formatWon(0), '무료');
     expect(formatWon(500), '500원');
     expect(formatWon(1234567), '1,234,567원');

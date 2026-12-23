@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/formatters.dart';
 import '../../data/activity_repository.dart';
 import '../../models/activity.dart';
+import '../../widgets/action_message.dart';
 import 'favorite_button.dart';
 import 'favorites_controller.dart';
 
@@ -44,18 +45,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             final ids = favorites.ids;
             final error = favorites.loadError;
             if (ids == null && error != null) {
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(error),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: favorites.load,
-                      child: const Text('다시 시도'),
-                    ),
-                  ],
-                ),
+              return ActionMessage(
+                text: error,
+                buttonLabel: '다시 시도',
+                onPressed: favorites.load,
               );
             }
             if (ids == null || activities == null) {

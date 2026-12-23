@@ -78,6 +78,7 @@ void main() {
     server = _FakeRecordsServer();
     auth = await _signedInAuth();
     records = fakeRecords(auth, server.handle);
+    await records.load();
   });
 
   Future<void> tapText(WidgetTester tester, String text) async {
