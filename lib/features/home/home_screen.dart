@@ -39,9 +39,14 @@ enum _PlaceOption {
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.activityRepository});
+  const HomeScreen({
+    super.key,
+    required this.activityRepository,
+    required this.onSendToRoulette,
+  });
 
   final ActivityRepository activityRepository;
+  final ValueChanged<List<String>> onSendToRoulette;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -78,6 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (_) => ResultScreen(
           activityRepository: widget.activityRepository,
           situation: situation,
+          onSendToRoulette: widget.onSendToRoulette,
         ),
       ),
     );

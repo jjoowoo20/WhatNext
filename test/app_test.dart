@@ -1,12 +1,17 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:whatnext/app.dart';
 import 'package:whatnext/data/activity_repository.dart';
 import 'package:whatnext/models/activity.dart';
 
 class _FakeRepository implements ActivityRepository {
+  _FakeRepository({this.extra = const []});
+
+  final List<Activity> extra;
+
   @override
-  Future<List<Activity>> fetchAll() async => const [
-    Activity(
+  Future<List<Activity>> fetchAll() async => [
+    const Activity(
       id: 'walk',
       name: '산책하기',
       estimatedCost: 0,
@@ -15,6 +20,7 @@ class _FakeRepository implements ActivityRepository {
       moods: {Mood.healing},
       isIndoor: false,
     ),
+    ...extra,
   ];
 }
 
@@ -24,7 +30,7 @@ void main() {
 
     const tabs = {
       '탐색': '내 주변 놀거리를 찾는 화면이에요.',
-      '룰렛': '고민될 때 룰렛으로 정하는 화면이에요.',
+      '룰렛': '항목을 2개 이상 넣어 주세요.',
       '통계': '내 활동 기록을 모아 보는 화면이에요.',
       '마이': '프로필과 즐겨찾기를 관리하는 화면이에요.',
       '홈': '지금 어떤 상황이야?',
@@ -72,5 +78,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('조건에 맞는 활동이 없어요.'), findsOneWidget);
+  });
+
+  testWidgets('추천 활동을 룰렛에 넣고 돌릴 수 있다', (tester) async {
+    await tester.pumpWidget(
+      WhatNextApp(
+        activityRepository: _FakeRepository(
+          extra: const [
+            Activity(
+              id: 'nap',
+              name: '낮잠 자기',
+              estimatedCost: 0,
+              durationMinutes: 30,
+              companions: {Companion.alone},
+              moods: {Mood.healing},
+              isIndoor: true,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    for (final label in ['30분', '무료', '혼자', '힐링하고 싶음', '추천 받기', '룰렛으로 정하기']) {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.widgetWithText(InputChip, '산책하기'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, '낮잠 자기'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('돌리기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('돌리기'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('두구두구…'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('당첨!'), findsOneWidget);
+
+    await tester.tap(find.text('다시 뽑기'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('당첨!'), findsOneWidget);
   });
 }

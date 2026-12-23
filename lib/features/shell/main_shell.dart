@@ -4,6 +4,7 @@ import '../../data/activity_repository.dart';
 import '../explore/explore_screen.dart';
 import '../home/home_screen.dart';
 import '../my/my_screen.dart';
+import '../roulette/roulette_items.dart';
 import '../roulette/roulette_screen.dart';
 import '../stats/stats_screen.dart';
 
@@ -18,7 +19,21 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  static const _rouletteIndex = 2;
+
+  final _rouletteItems = RouletteItems();
   int _index = 0;
+
+  @override
+  void dispose() {
+    _rouletteItems.dispose();
+    super.dispose();
+  }
+
+  void _openRoulette(List<String> names) {
+    _rouletteItems.replaceAll(names);
+    setState(() => _index = _rouletteIndex);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +42,12 @@ class _MainShellState extends State<MainShell> {
       body: IndexedStack(
         index: _index,
         children: [
-          HomeScreen(activityRepository: widget.activityRepository),
+          HomeScreen(
+            activityRepository: widget.activityRepository,
+            onSendToRoulette: _openRoulette,
+          ),
           const ExploreScreen(),
-          const RouletteScreen(),
+          RouletteScreen(items: _rouletteItems),
           const StatsScreen(),
           const MyScreen(),
         ],

@@ -4,16 +4,21 @@ import '../../core/formatters.dart';
 import '../../data/activity_repository.dart';
 import '../../models/situation.dart';
 import '../../services/recommender.dart';
+import '../roulette/roulette_items.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({
     super.key,
     required this.activityRepository,
     required this.situation,
+    required this.onSendToRoulette,
   });
 
   final ActivityRepository activityRepository;
   final Situation situation;
+
+  /// 추천 활동 이름을 룰렛에 넣고 룰렛 탭으로 이동한다.
+  final ValueChanged<List<String>> onSendToRoulette;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -21,6 +26,9 @@ class ResultScreen extends StatefulWidget {
 
 class _ResultScreenState extends State<ResultScreen> {
   static const _maxResults = 10;
+
+  /// 룰렛에는 상위 추천만 넣어 글자가 읽히게 한다.
+  static const _rouletteCount = 6;
 
   late final Future<List<Recommendation>> _results = _load();
 
@@ -30,6 +38,13 @@ class _ResultScreenState extends State<ResultScreen> {
         .recommend(activities, widget.situation)
         .take(_maxResults)
         .toList();
+  }
+
+  void _sendToRoulette(List<Recommendation> results) {
+    Navigator.of(context).pop();
+    widget.onSendToRoulette([
+      for (final r in results.take(_rouletteCount)) r.activity.name,
+    ]);
   }
 
   @override
@@ -54,11 +69,30 @@ class _ResultScreenState extends State<ResultScreen> {
               ),
             );
           }
-          return ListView.separated(
+          final list = ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: results.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (_, i) => _ResultCard(results[i], highlighted: i == 0),
+          );
+          if (results.length < RouletteItems.minCount) return list;
+          return Column(
+            children: [
+              Expanded(child: list),
+              SafeArea(
+                top: false,
+                minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton.icon(
+                    onPressed: () => _sendToRoulette(results),
+                    icon: const Icon(Icons.casino_outlined),
+                    label: const Text('룰렛으로 정하기'),
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),
