@@ -6,3 +6,20 @@ CREATE TABLE IF NOT EXISTS users (
   nickname VARCHAR(20) NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) DEFAULT CHARSET = utf8mb4;
+
+-- 활동 목록은 앱의 JSON에 있으므로 외래 키 대신 id와 당시 이름을 함께 저장한다.
+-- 룰렛에 직접 넣은 활동은 activity_id가 NULL이다.
+CREATE TABLE IF NOT EXISTS activity_records (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  activity_id VARCHAR(50) NULL,
+  activity_name VARCHAR(30) NOT NULL,
+  rating TINYINT UNSIGNED NOT NULL,
+  comment VARCHAR(200) NOT NULL,
+  duration_minutes SMALLINT UNSIGNED NOT NULL,
+  cost INT UNSIGNED NOT NULL,
+  done_on DATE NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_user_done_on (user_id, done_on),
+  CONSTRAINT fk_records_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) DEFAULT CHARSET = utf8mb4;

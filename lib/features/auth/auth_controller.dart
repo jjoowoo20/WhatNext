@@ -64,6 +64,20 @@ class AuthController extends ChangeNotifier {
     _set(AuthStatus.signedOut);
   }
 
+  /// 저장된 토큰으로 요청한다. 토큰이 만료됐으면 로그아웃하고 오류를 그대로 던진다.
+  Future<T> authorized<T>(Future<T> Function(String token) request) async {
+    final token = await _tokenStore.read();
+    if (token == null) {
+      throw const ApiException('로그인이 필요해요.', statusCode: 401);
+    }
+    try {
+      return await request(token);
+    } on ApiException catch (e) {
+      if (e.isUnauthorized) await logout();
+      rethrow;
+    }
+  }
+
   Future<void> _authenticate(String path, Map<String, dynamic> body) async {
     final json = await _api.post(path, body: body);
     await _tokenStore.write(json['token'] as String);

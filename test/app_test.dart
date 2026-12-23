@@ -26,11 +26,18 @@ class _FakeRepository implements ActivityRepository {
   ];
 }
 
+Widget _app(ActivityRepository repository) {
+  final auth = signedOutAuth();
+  return WhatNextApp(
+    auth: auth,
+    records: fakeRecords(auth),
+    activityRepository: repository,
+  );
+}
+
 void main() {
   testWidgets('다섯 개 탭을 이동할 수 있다', (tester) async {
-    await tester.pumpWidget(
-      WhatNextApp(auth: signedOutAuth(), activityRepository: _FakeRepository()),
-    );
+    await tester.pumpWidget(_app(_FakeRepository()));
 
     const tabs = {
       '탐색': '내 주변 놀거리를 찾는 화면이에요.',
@@ -47,9 +54,7 @@ void main() {
   });
 
   testWidgets('상황을 모두 고르면 추천 결과를 볼 수 있다', (tester) async {
-    await tester.pumpWidget(
-      WhatNextApp(auth: signedOutAuth(), activityRepository: _FakeRepository()),
-    );
+    await tester.pumpWidget(_app(_FakeRepository()));
 
     Future<void> choose(String label) async {
       await tester.ensureVisible(find.text(label));
@@ -72,9 +77,7 @@ void main() {
   });
 
   testWidgets('조건에 맞는 활동이 없으면 안내한다', (tester) async {
-    await tester.pumpWidget(
-      WhatNextApp(auth: signedOutAuth(), activityRepository: _FakeRepository()),
-    );
+    await tester.pumpWidget(_app(_FakeRepository()));
 
     for (final label in ['30분', '무료', '가족', '심심함']) {
       await tester.ensureVisible(find.text(label));
@@ -90,9 +93,8 @@ void main() {
 
   testWidgets('추천 활동을 룰렛에 넣고 돌릴 수 있다', (tester) async {
     await tester.pumpWidget(
-      WhatNextApp(
-        auth: signedOutAuth(),
-        activityRepository: _FakeRepository(
+      _app(
+        _FakeRepository(
           extra: const [
             Activity(
               id: 'nap',

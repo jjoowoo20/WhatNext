@@ -36,6 +36,15 @@ class ApiClient {
     String? token,
   }) => _send('POST', path, body: body, token: token);
 
+  Future<Map<String, dynamic>> put(
+    String path, {
+    required Map<String, dynamic> body,
+    String? token,
+  }) => _send('PUT', path, body: body, token: token);
+
+  Future<void> delete(String path, {String? token}) =>
+      _send('DELETE', path, token: token);
+
   Future<Map<String, dynamic>> _send(
     String method,
     String path, {
@@ -61,6 +70,7 @@ class ApiClient {
       throw const ApiException('서버에 연결하지 못했어요.');
     }
 
+    if (response.statusCode == 204) return const {};
     final json = _decode(response.bodyBytes);
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (json != null) return json;

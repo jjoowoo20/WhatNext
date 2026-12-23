@@ -2,6 +2,7 @@ import express from 'express';
 
 import { authRouter, requireUser } from './auth.js';
 import { HttpError } from './http_error.js';
+import { recordsRouter } from './records.js';
 
 // 개발 중 Flutter 웹은 매번 다른 localhost 포트에서 열린다.
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -27,9 +28,12 @@ export function createApp({ pool, jwtSecret }) {
   app.use(express.json());
 
   app.use('/auth', authRouter({ pool, jwtSecret }));
-  app.get('/me', requireUser({ pool, jwtSecret }), (req, res) => {
+
+  const signedIn = requireUser({ pool, jwtSecret });
+  app.get('/me', signedIn, (req, res) => {
     res.json({ user: req.user });
   });
+  app.use('/records', signedIn, recordsRouter({ pool }));
 
   app.use(() => {
     throw new HttpError(404, '없는 주소예요.');

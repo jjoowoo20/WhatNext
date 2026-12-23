@@ -5,6 +5,8 @@ import '../auth/auth_controller.dart';
 import '../explore/explore_screen.dart';
 import '../home/home_screen.dart';
 import '../my/my_screen.dart';
+import '../records/record_form_screen.dart';
+import '../records/records_controller.dart';
 import '../roulette/roulette_items.dart';
 import '../roulette/roulette_screen.dart';
 import '../stats/stats_screen.dart';
@@ -14,10 +16,12 @@ class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
     required this.auth,
+    required this.records,
     required this.activityRepository,
   });
 
   final AuthController auth;
+  final RecordsController records;
   final ActivityRepository activityRepository;
 
   @override
@@ -41,6 +45,22 @@ class _MainShellState extends State<MainShell> {
     setState(() => _index = _rouletteIndex);
   }
 
+  /// 추천과 룰렛의 "해봤어요". 앱에 있는 활동이면 예상 시간과 비용을 채워 준다.
+  Future<void> _recordActivity(String name) async {
+    final activities = await widget.activityRepository.fetchAll();
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RecordFormScreen.create(
+          auth: widget.auth,
+          records: widget.records,
+          activityName: name,
+          activity: activities.where((a) => a.name == name).firstOrNull,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -51,11 +71,12 @@ class _MainShellState extends State<MainShell> {
           HomeScreen(
             activityRepository: widget.activityRepository,
             onSendToRoulette: _openRoulette,
+            onRecord: _recordActivity,
           ),
           const ExploreScreen(),
-          RouletteScreen(items: _rouletteItems),
+          RouletteScreen(items: _rouletteItems, onRecord: _recordActivity),
           const StatsScreen(),
-          MyScreen(auth: widget.auth),
+          MyScreen(auth: widget.auth, records: widget.records),
         ],
       ),
       bottomNavigationBar: NavigationBar(

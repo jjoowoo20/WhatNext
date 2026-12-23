@@ -7,9 +7,16 @@ import 'roulette_math.dart';
 import 'roulette_wheel.dart';
 
 class RouletteScreen extends StatefulWidget {
-  const RouletteScreen({super.key, required this.items});
+  const RouletteScreen({
+    super.key,
+    required this.items,
+    required this.onRecord,
+  });
 
   final RouletteItems items;
+
+  /// 해본 활동의 이름으로 기록 화면을 연다.
+  final ValueChanged<String> onRecord;
 
   @override
   State<RouletteScreen> createState() => _RouletteScreenState();
@@ -92,6 +99,7 @@ class _RouletteScreenState extends State<RouletteScreen>
   @override
   Widget build(BuildContext context) {
     final names = widget.items.names;
+    final winner = _winner;
     final spinning = _controller.isAnimating;
     final canSpin = names.length >= RouletteItems.minCount && !spinning;
     return Scaffold(
@@ -109,7 +117,7 @@ class _RouletteScreenState extends State<RouletteScreen>
             ),
             const SizedBox(height: 16),
             _ResultText(
-              winner: _winner,
+              winner: winner,
               hint: spinning
                   ? '두구두구…'
                   : names.length < RouletteItems.minCount
@@ -121,9 +129,16 @@ class _RouletteScreenState extends State<RouletteScreen>
               height: 52,
               child: FilledButton(
                 onPressed: canSpin ? _spin : null,
-                child: Text(_winner == null ? '돌리기' : '다시 뽑기'),
+                child: Text(winner == null ? '돌리기' : '다시 뽑기'),
               ),
             ),
+            if (winner != null) ...[
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => widget.onRecord(winner),
+                child: const Text('해봤어요'),
+              ),
+            ],
             const SizedBox(height: 24),
             TextField(
               controller: _input,

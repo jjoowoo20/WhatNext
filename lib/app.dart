@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/app_theme.dart';
 import 'data/activity_repository.dart';
 import 'features/auth/auth_controller.dart';
+import 'features/records/records_controller.dart';
 import 'features/shell/main_shell.dart';
 
 class WhatNextApp extends StatelessWidget {
   const WhatNextApp({
     super.key,
     required this.auth,
+    required this.records,
     this.activityRepository = const AssetActivityRepository(),
   });
 
   final AuthController auth;
+  final RecordsController records;
   final ActivityRepository activityRepository;
 
   @override
@@ -20,9 +24,16 @@ class WhatNextApp extends StatelessWidget {
     return MaterialApp(
       title: 'WhatNext',
       debugShowCheckedModeBanner: false,
+      locale: const Locale('ko'),
+      supportedLocales: const [Locale('ko')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      home: MainShell(auth: auth, activityRepository: activityRepository),
+      home: MainShell(
+        auth: auth,
+        records: records,
+        activityRepository: activityRepository,
+      ),
     );
   }
 }

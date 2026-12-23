@@ -43,10 +43,12 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.activityRepository,
     required this.onSendToRoulette,
+    required this.onRecord,
   });
 
   final ActivityRepository activityRepository;
   final ValueChanged<List<String>> onSendToRoulette;
+  final ValueChanged<String> onRecord;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -84,6 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
           activityRepository: widget.activityRepository,
           situation: situation,
           onSendToRoulette: widget.onSendToRoulette,
+          onRecord: widget.onRecord,
         ),
       ),
     );

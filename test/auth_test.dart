@@ -77,7 +77,11 @@ void main() {
         return _json(201, {'token': 'new', 'user': _user});
       }, tokenStore: store);
       await auth.restore();
-      await tester.pumpWidget(MaterialApp(home: MyScreen(auth: auth)));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MyScreen(auth: auth, records: fakeRecords(auth)),
+        ),
+      );
 
       await tester.tap(find.text('로그인'));
       await tester.pumpAndSettle();
@@ -110,7 +114,11 @@ void main() {
         (_) async => _json(401, {'error': '이메일 또는 비밀번호가 맞지 않아요.'}),
       );
       await auth.restore();
-      await tester.pumpWidget(MaterialApp(home: MyScreen(auth: auth)));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MyScreen(auth: auth, records: fakeRecords(auth)),
+        ),
+      );
 
       await tester.tap(find.text('로그인'));
       await tester.pumpAndSettle();

@@ -1,46 +1,12 @@
 import assert from 'node:assert/strict';
-import { after, before, beforeEach, test } from 'node:test';
+import { test } from 'node:test';
 
 import jwt from 'jsonwebtoken';
 
-import { createApp } from '../src/app.js';
-import { loadConfig } from '../src/config.js';
-import { applySchema, createPool } from '../src/db.js';
+import { startTestServer } from '../test_support/harness.js';
 
-const config = loadConfig();
-// 테스트는 사용자를 모두 지우므로 반드시 별도 DB에서만 돌린다.
-const db = { ...config.db, database: `${config.db.database}_test` };
-
-let pool;
-let server;
-let baseUrl;
-
-before(async () => {
-  await applySchema(db);
-  pool = createPool(db);
-  server = createApp({ pool, jwtSecret: config.jwtSecret }).listen(0, '127.0.0.1');
-  await new Promise((resolve) => server.once('listening', resolve));
-  baseUrl = `http://127.0.0.1:${server.address().port}`;
-});
-
-after(async () => {
-  server?.close();
-  await pool?.end();
-});
-
-beforeEach(() => pool.query('DELETE FROM users'));
-
-async function request(method, path, { body, token } = {}) {
-  const res = await fetch(baseUrl + path, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-  });
-  return { status: res.status, body: await res.json() };
-}
+const server = startTestServer();
+const { request, jwtSecret } = server;
 
 const account = { email: 'tester@example.com', password: 'password-1', nickname: '테스터😀' };
 
@@ -64,7 +30,7 @@ test('가입하고 로그인해 내 정보를 볼 수 있다', async () => {
 
 test('비밀번호는 원문으로 저장하지 않는다', async () => {
   await request('POST', '/auth/signup', { body: account });
-  const [[row]] = await pool.query('SELECT password_hash FROM users');
+  const [[row]] = await server.pool.query('SELECT password_hash FROM users');
   assert.match(row.password_hash, /^\$2[aby]\$/);
 });
 
@@ -112,20 +78,20 @@ test('유효하지 않은 토큰을 거절한다', async () => {
     undefined,
     'garbage',
     jwt.sign({}, 'other-secret', { subject }),
-    jwt.sign({}, config.jwtSecret, { subject, expiresIn: -1 }),
+    jwt.sign({}, jwtSecret, { subject, expiresIn: -1 }),
     jwt.sign({}, '', { subject, algorithm: 'none' }),
   ];
   for (const token of tokens) {
     assert.equal((await request('GET', '/me', { token })).status, 401);
   }
 
-  await pool.query('DELETE FROM users');
+  await server.pool.query('DELETE FROM users');
   assert.equal((await request('GET', '/me', { token: body.token })).status, 401);
 });
 
 test('로컬 웹에서 온 요청만 CORS를 허용한다', async () => {
   const originHeader = async (origin) =>
-    (await fetch(`${baseUrl}/me`, { headers: { Origin: origin } })).headers.get(
+    (await fetch(`${server.baseUrl}/me`, { headers: { Origin: origin } })).headers.get(
       'Access-Control-Allow-Origin',
     );
   assert.equal(await originHeader('http://localhost:5123'), 'http://localhost:5123');

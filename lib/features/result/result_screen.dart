@@ -12,6 +12,7 @@ class ResultScreen extends StatefulWidget {
     required this.activityRepository,
     required this.situation,
     required this.onSendToRoulette,
+    required this.onRecord,
   });
 
   final ActivityRepository activityRepository;
@@ -19,6 +20,9 @@ class ResultScreen extends StatefulWidget {
 
   /// 추천 활동 이름을 룰렛에 넣고 룰렛 탭으로 이동한다.
   final ValueChanged<List<String>> onSendToRoulette;
+
+  /// 해본 활동의 이름으로 기록 화면을 연다.
+  final ValueChanged<String> onRecord;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -73,7 +77,11 @@ class _ResultScreenState extends State<ResultScreen> {
             padding: const EdgeInsets.all(16),
             itemCount: results.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (_, i) => _ResultCard(results[i], highlighted: i == 0),
+            itemBuilder: (_, i) => _ResultCard(
+              results[i],
+              highlighted: i == 0,
+              onRecord: () => widget.onRecord(results[i].activity.name),
+            ),
           );
           if (results.length < RouletteItems.minCount) return list;
           return Column(
@@ -101,12 +109,17 @@ class _ResultScreenState extends State<ResultScreen> {
 }
 
 class _ResultCard extends StatelessWidget {
-  const _ResultCard(this.result, {required this.highlighted});
+  const _ResultCard(
+    this.result, {
+    required this.highlighted,
+    required this.onRecord,
+  });
 
   final Recommendation result;
 
   /// 1위 추천은 색을 다르게 해 눈에 띄게 한다.
   final bool highlighted;
+  final VoidCallback onRecord;
 
   @override
   Widget build(BuildContext context) {
@@ -138,8 +151,8 @@ class _ResultCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${formatCost(activity.estimatedCost)} · '
-                    '${formatDuration(activity.durationMinutes)}',
+                    '${formatEstimatedCost(activity.estimatedCost)} · '
+                    '${formatEstimatedDuration(activity.durationMinutes)}',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: foreground,
                     ),
@@ -169,6 +182,11 @@ class _ResultCard extends StatelessWidget {
                 Text(
                   '적합도',
                   style: theme.textTheme.bodySmall?.copyWith(color: foreground),
+                ),
+                TextButton(
+                  onPressed: onRecord,
+                  style: TextButton.styleFrom(foregroundColor: foreground),
+                  child: const Text('해봤어요'),
                 ),
               ],
             ),

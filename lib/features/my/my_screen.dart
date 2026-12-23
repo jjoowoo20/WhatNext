@@ -2,16 +2,27 @@ import 'package:flutter/material.dart';
 
 import '../auth/auth_controller.dart';
 import '../auth/auth_screen.dart';
+import '../records/records_controller.dart';
+import '../records/records_screen.dart';
 
 class MyScreen extends StatelessWidget {
-  const MyScreen({super.key, required this.auth});
+  const MyScreen({super.key, required this.auth, required this.records});
 
   final AuthController auth;
+  final RecordsController records;
 
   void _openAuth(BuildContext context) {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => AuthScreen(auth: auth)));
+  }
+
+  void _openRecords(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RecordsScreen(auth: auth, records: records),
+      ),
+    );
   }
 
   @override
@@ -42,6 +53,12 @@ class MyScreen extends StatelessWidget {
                 subtitle: Text(auth.user!.email),
               ),
               const Divider(),
+              ListTile(
+                leading: const Icon(Icons.history),
+                title: const Text('내 활동 기록'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _openRecords(context),
+              ),
               ListTile(
                 leading: const Icon(Icons.logout),
                 title: const Text('로그아웃'),

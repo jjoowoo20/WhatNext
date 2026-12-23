@@ -60,7 +60,11 @@ void main() {
       List<String> names,
     ) async {
       final items = RouletteItems()..replaceAll(names);
-      await tester.pumpWidget(MaterialApp(home: RouletteScreen(items: items)));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: RouletteScreen(items: items, onRecord: (_) {}),
+        ),
+      );
       return items;
     }
 

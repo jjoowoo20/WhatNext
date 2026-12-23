@@ -3,6 +3,7 @@ import 'package:http/testing.dart';
 import 'package:whatnext/data/api_client.dart';
 import 'package:whatnext/data/token_store.dart';
 import 'package:whatnext/features/auth/auth_controller.dart';
+import 'package:whatnext/features/records/records_controller.dart';
 
 class MemoryTokenStore implements TokenStore {
   MemoryTokenStore([this.token]);
@@ -18,6 +19,19 @@ class MemoryTokenStore implements TokenStore {
   @override
   Future<void> clear() async => token = null;
 }
+
+RecordsController fakeRecords(
+  AuthController auth, [
+  MockClientHandler? handler,
+]) => RecordsController(
+  api: ApiClient(
+    baseUrl: 'http://test',
+    client: MockClient(
+      handler ?? (_) async => http.Response('{"records": []}', 200),
+    ),
+  ),
+  auth: auth,
+);
 
 AuthController fakeAuth(MockClientHandler handler, {TokenStore? tokenStore}) =>
     AuthController(
