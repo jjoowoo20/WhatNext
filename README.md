@@ -41,6 +41,7 @@ npm run dev
 
 ```
 assets/data/     활동 데이터(JSON)
+assets/fonts/    한글 글꼴 Pretendard(SIL OFL 1.1)
 lib/
   core/          테마, 서버 주소 등 공통 설정
   models/        활동, 상황, 사용자 모델

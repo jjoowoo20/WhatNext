@@ -39,7 +39,8 @@ abstract final class AppTheme {
       inverseSurface: Colors.white,
       onInverseSurface: _card,
     );
-    final base = ThemeData(colorScheme: colors);
+    // 웹은 기본 한글 글꼴을 인터넷에서 받으므로, 느리거나 끊겨도 보이게 앱에 넣어 둔다.
+    final base = ThemeData(colorScheme: colors, fontFamily: 'Pretendard');
     final text = base.textTheme;
     final fieldBorder = OutlineInputBorder(
       borderRadius: _radius,
