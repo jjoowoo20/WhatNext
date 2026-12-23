@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// 제목과 함께 하나만 고를 수 있는 선택지를 같은 너비의 칸으로 보여준다.
+/// 칸은 주어진 높이를 채우므로 높이가 정해진 곳에서 쓴다.
 class ChoiceSection<T> extends StatelessWidget {
   const ChoiceSection({
     super.key,
@@ -28,20 +29,23 @@ class ChoiceSection<T> extends StatelessWidget {
         children: [
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              for (final (i, option) in options.indexed) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: _ChoiceTile(
-                    label: labelOf(option),
-                    icon: iconOf?.call(option),
-                    selected: option == selected,
-                    onTap: () => onSelected(option),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, option) in options.indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: _ChoiceTile(
+                      label: labelOf(option),
+                      icon: iconOf?.call(option),
+                      selected: option == selected,
+                      onTap: () => onSelected(option),
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ],
       ),
@@ -79,6 +83,7 @@ class _ChoiceTile extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (icon != null) ...[
                   Icon(

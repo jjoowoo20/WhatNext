@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../../data/activity_repository.dart';
@@ -68,6 +70,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  /// 태블릿이나 PC에서 선택 칸이 지나치게 커지지 않게 한다.
+  static const _maxFormHeight = 760.0;
+
+  /// 아이콘이 있는 칸과 없는 칸의 원래 높이 비율.
+  static const _iconFlex = 13;
+  static const _plainFlex = 10;
+
   _TimeOption? _time;
   _BudgetOption? _budget;
   Companion? _companion;
@@ -132,51 +141,79 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             HomeHeader(auth: widget.favorites.auth, weather: widget.weather),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('지금 어떤 상황이야?', style: textTheme.headlineSmall),
-                    const SizedBox(height: 14),
-                    ChoiceSection(
-                      title: '남은 시간',
-                      options: _TimeOption.values,
-                      labelOf: (o) => o.label,
-                      selected: _time,
-                      onSelected: (o) => setState(() => _time = o),
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  // 긴 화면에서는 선택 칸이 남는 높이를 나눠 채우고, 짧으면 스크롤한다.
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: min(
+                        constraints.maxHeight - 12,
+                        _maxFormHeight,
+                      ),
                     ),
-                    ChoiceSection(
-                      title: '1인 예산',
-                      options: _BudgetOption.values,
-                      labelOf: (o) => o.label,
-                      selected: _budget,
-                      onSelected: (o) => setState(() => _budget = o),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text('지금 어떤 상황이야?', style: textTheme.headlineSmall),
+                          const SizedBox(height: 14),
+                          Expanded(
+                            flex: _plainFlex,
+                            child: ChoiceSection(
+                              title: '남은 시간',
+                              options: _TimeOption.values,
+                              labelOf: (o) => o.label,
+                              selected: _time,
+                              onSelected: (o) => setState(() => _time = o),
+                            ),
+                          ),
+                          Expanded(
+                            flex: _plainFlex,
+                            child: ChoiceSection(
+                              title: '1인 예산',
+                              options: _BudgetOption.values,
+                              labelOf: (o) => o.label,
+                              selected: _budget,
+                              onSelected: (o) => setState(() => _budget = o),
+                            ),
+                          ),
+                          Expanded(
+                            flex: _iconFlex,
+                            child: ChoiceSection(
+                              title: '누구랑?',
+                              options: Companion.values,
+                              iconOf: _companionIcon,
+                              labelOf: (o) => o.label,
+                              selected: _companion,
+                              onSelected: (o) => setState(() => _companion = o),
+                            ),
+                          ),
+                          Expanded(
+                            flex: _iconFlex,
+                            child: ChoiceSection(
+                              title: '현재 기분',
+                              options: Mood.values,
+                              iconOf: _moodIcon,
+                              labelOf: (o) => o.label,
+                              selected: _mood,
+                              onSelected: (o) => setState(() => _mood = o),
+                            ),
+                          ),
+                          Expanded(
+                            flex: _plainFlex,
+                            child: ChoiceSection(
+                              title: '장소',
+                              options: _PlaceOption.values,
+                              labelOf: (o) => o.label,
+                              selected: _place,
+                              onSelected: (o) => setState(() => _place = o),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    ChoiceSection(
-                      title: '누구랑?',
-                      options: Companion.values,
-                      iconOf: _companionIcon,
-                      labelOf: (o) => o.label,
-                      selected: _companion,
-                      onSelected: (o) => setState(() => _companion = o),
-                    ),
-                    ChoiceSection(
-                      title: '현재 기분',
-                      options: Mood.values,
-                      iconOf: _moodIcon,
-                      labelOf: (o) => o.label,
-                      selected: _mood,
-                      onSelected: (o) => setState(() => _mood = o),
-                    ),
-                    ChoiceSection(
-                      title: '장소',
-                      options: _PlaceOption.values,
-                      labelOf: (o) => o.label,
-                      selected: _place,
-                      onSelected: (o) => setState(() => _place = o),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

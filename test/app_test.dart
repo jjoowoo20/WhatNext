@@ -137,4 +137,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('당첨!'), findsOneWidget);
   });
+
+  testWidgets('홈은 긴 화면을 채우고 짧은 화면에서는 스크롤된다', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    for (final (size, fills) in const [
+      (Size(390, 845), true),
+      (Size(320, 480), false),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(_app(_FakeRepository()));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final gap =
+          tester.getTopLeft(find.byType(FilledButton)).dy -
+          tester.getBottomLeft(find.text('실내')).dy;
+      expect(gap < 60 && gap > 0, fills, reason: '$size $gap');
+      await tester.ensureVisible(find.text('실내'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('실내'));
+    }
+  });
 }
