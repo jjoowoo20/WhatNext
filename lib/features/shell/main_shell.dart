@@ -11,6 +11,7 @@ import '../records/records_controller.dart';
 import '../roulette/roulette_items.dart';
 import '../roulette/roulette_screen.dart';
 import '../stats/stats_screen.dart';
+import '../weather/weather_controller.dart';
 
 /// 하단 네비게이션 바와 다섯 개 탭을 담는 최상위 화면.
 class MainShell extends StatefulWidget {
@@ -19,12 +20,14 @@ class MainShell extends StatefulWidget {
     required this.auth,
     required this.records,
     required this.favorites,
+    required this.weather,
     required this.activityRepository,
   });
 
   final AuthController auth;
   final RecordsController records;
   final FavoritesController favorites;
+  final WeatherController weather;
   final ActivityRepository activityRepository;
 
   @override
@@ -75,6 +78,7 @@ class _MainShellState extends State<MainShell> {
             activityRepository: widget.activityRepository,
             records: widget.records,
             favorites: widget.favorites,
+            weather: widget.weather,
             onSendToRoulette: _openRoulette,
             onRecord: _recordActivity,
           ),

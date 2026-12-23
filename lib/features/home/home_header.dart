@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../auth/auth_controller.dart';
+import '../weather/weather_badge.dart';
+import '../weather/weather_controller.dart';
 
-/// 앱 이름(또는 인사)과 오늘 날짜.
+/// 앱 이름(또는 인사), 오늘 날짜와 날씨.
 class HomeHeader extends StatelessWidget {
-  const HomeHeader({super.key, required this.auth});
+  const HomeHeader({super.key, required this.auth, required this.weather});
 
   final AuthController auth;
+  final WeatherController weather;
 
   static const _weekdays = '월화수목금토일';
 
@@ -53,6 +56,8 @@ class HomeHeader extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          WeatherBadge(weather: weather),
         ],
       ),
     );

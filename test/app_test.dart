@@ -32,6 +32,7 @@ Widget _app(ActivityRepository repository) {
     auth: auth,
     records: fakeRecords(auth),
     favorites: fakeFavorites(auth),
+    weather: unknownWeather(),
     activityRepository: repository,
   );
 }

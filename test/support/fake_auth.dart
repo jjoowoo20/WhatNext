@@ -1,10 +1,14 @@
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:whatnext/data/api_client.dart';
+import 'package:whatnext/data/location_source.dart';
 import 'package:whatnext/data/token_store.dart';
+import 'package:whatnext/data/weather_source.dart';
 import 'package:whatnext/features/auth/auth_controller.dart';
 import 'package:whatnext/features/favorites/favorites_controller.dart';
 import 'package:whatnext/features/records/records_controller.dart';
+import 'package:whatnext/features/weather/weather_controller.dart';
+import 'package:whatnext/models/weather.dart';
 
 class MemoryTokenStore implements TokenStore {
   MemoryTokenStore([this.token]);
@@ -20,6 +24,40 @@ class MemoryTokenStore implements TokenStore {
   @override
   Future<void> clear() async => token = null;
 }
+
+class FakeWeatherSource implements WeatherSource {
+  FakeWeatherSource(this.onFetch);
+
+  final Future<Weather> Function(Coordinates at) onFetch;
+
+  @override
+  Future<Weather> fetch(Coordinates at) => onFetch(at);
+}
+
+class FakeLocationSource implements LocationSource {
+  FakeLocationSource({this.allowed = false, this.error});
+
+  bool allowed;
+  LocationException? error;
+
+  static const here = (latitude: 35.18, longitude: 129.08);
+
+  @override
+  Future<bool> isAllowed() async => allowed;
+
+  @override
+  Future<Coordinates> current() async {
+    final error = this.error;
+    if (error != null) throw error;
+    return here;
+  }
+}
+
+/// 날씨를 모르는 상태. [WeatherController.start]를 부르기 전과 같다.
+WeatherController unknownWeather() => WeatherController(
+  weather: FakeWeatherSource((_) async => throw const ApiException('날씨 없음')),
+  location: FakeLocationSource(),
+);
 
 RecordsController fakeRecords(
   AuthController auth, [

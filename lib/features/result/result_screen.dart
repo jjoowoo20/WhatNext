@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/formatters.dart';
 import '../../data/activity_repository.dart';
 import '../../models/situation.dart';
+import '../../models/weather.dart';
 import '../../services/recommender.dart';
 import '../../services/taste_profile.dart';
 import '../../widgets/activity_emblem.dart';
@@ -20,6 +21,7 @@ class ResultScreen extends StatefulWidget {
     required this.activityRepository,
     required this.records,
     required this.favorites,
+    required this.weather,
     required this.situation,
     required this.onSendToRoulette,
     required this.onRecord,
@@ -28,6 +30,7 @@ class ResultScreen extends StatefulWidget {
   final ActivityRepository activityRepository;
   final RecordsController records;
   final FavoritesController favorites;
+  final Weather? weather;
   final Situation situation;
 
   /// 추천 활동 이름을 룰렛에 넣고 룰렛 탭으로 이동한다.
@@ -59,6 +62,7 @@ class _ResultScreenState extends State<ResultScreen> {
     );
     return Recommender(
       taste: taste,
+      weather: widget.weather,
     ).recommend(activities, widget.situation).take(_maxResults).toList();
   }
 

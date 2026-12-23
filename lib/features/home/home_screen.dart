@@ -6,6 +6,7 @@ import '../../models/situation.dart';
 import '../favorites/favorites_controller.dart';
 import '../records/records_controller.dart';
 import '../result/result_screen.dart';
+import '../weather/weather_controller.dart';
 import '../../widgets/primary_button.dart';
 import 'choice_section.dart';
 import 'home_header.dart';
@@ -48,6 +49,7 @@ class HomeScreen extends StatefulWidget {
     required this.activityRepository,
     required this.records,
     required this.favorites,
+    required this.weather,
     required this.onSendToRoulette,
     required this.onRecord,
   });
@@ -55,6 +57,7 @@ class HomeScreen extends StatefulWidget {
   final ActivityRepository activityRepository;
   final RecordsController records;
   final FavoritesController favorites;
+  final WeatherController weather;
   final ValueChanged<List<String>> onSendToRoulette;
   final ValueChanged<String> onRecord;
 
@@ -94,6 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
           activityRepository: widget.activityRepository,
           records: widget.records,
           favorites: widget.favorites,
+          weather: widget.weather.current,
           situation: situation,
           onSendToRoulette: widget.onSendToRoulette,
           onRecord: widget.onRecord,
@@ -123,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            HomeHeader(auth: widget.favorites.auth),
+            HomeHeader(auth: widget.favorites.auth, weather: widget.weather),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),

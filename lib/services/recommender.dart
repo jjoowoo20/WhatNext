@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../models/activity.dart';
 import '../models/situation.dart';
+import '../models/weather.dart';
 import 'taste_profile.dart';
 
 class Recommendation {
@@ -21,18 +22,22 @@ class Recommendation {
 /// 조건에 맞지 않는 활동을 먼저 제외하고, 남은 활동을 점수순으로 정렬한다.
 ///
 /// 전체 배점은 시간 25, 기분 20, 취향 20, 예산 15, 위치 10, 날씨 10이다.
-/// 위치와 날씨는 아직 데이터가 없고 취향은 기록이 쌓여야 알 수 있다.
+/// 위치는 아직 데이터가 없고, 취향과 날씨는 모를 때가 있다.
 /// 없는 항목은 빼고 나머지를 100점으로 환산한다.
 class Recommender {
-  const Recommender({this.taste});
+  const Recommender({this.taste, this.weather});
 
   /// 아직 취향을 알 수 없으면 null.
   final TasteProfile? taste;
+
+  /// 날씨를 불러오지 못했으면 null.
+  final Weather? weather;
 
   static const _timeWeight = 25;
   static const _moodWeight = 20;
   static const _tasteWeight = 20;
   static const _budgetWeight = 15;
+  static const _weatherWeight = 10;
 
   /// 이보다 취향에 맞으면 추천 이유로 보여준다.
   static const _tasteReasonFit = 0.65;
@@ -82,23 +87,28 @@ class Recommender {
     final budgetFit = 1 - 0.5 * budgetUse;
     final moodFit = moodMatches ? 1.0 : 0.0;
     final tasteFit = taste?.fit(a);
+    final weather = this.weather;
+    final weatherFit = weather == null ? null : _weatherFit(a, weather);
 
     final earned =
         _timeWeight * timeFit +
         _budgetWeight * budgetFit +
         _moodWeight * moodFit +
-        _tasteWeight * (tasteFit ?? 0);
+        _tasteWeight * (tasteFit ?? 0) +
+        _weatherWeight * (weatherFit ?? 0);
     final total =
         _timeWeight +
         _budgetWeight +
         _moodWeight +
-        (tasteFit == null ? 0 : _tasteWeight);
+        (tasteFit == null ? 0 : _tasteWeight) +
+        (weatherFit == null ? 0 : _weatherWeight);
 
     return Recommendation(
       activity: a,
       score: (earned / total * 100).round(),
       reasons: [
         if (tasteFit != null && tasteFit >= _tasteReasonFit) '취향 저격',
+        if (weather != null && weatherFit == 1) _weatherReason(weather),
         if (moodMatches) '기분에 맞음',
         if (timeUse >= 0.75) '시간 딱 맞음',
         if (a.estimatedCost == 0)
@@ -107,5 +117,20 @@ class Recommender {
           '예산 여유',
       ],
     );
+  }
+
+  /// 궂은 날에는 실내, 맑은 날에는 야외 활동이 높다.
+  static double _weatherFit(Activity a, Weather weather) {
+    if (weather.isHarsh) return a.isIndoor ? 1 : 0;
+    if (weather.sky == Sky.clear) return a.isIndoor ? 0.5 : 1;
+    return 0.7;
+  }
+
+  static String _weatherReason(Weather weather) {
+    if (weather.sky == Sky.rain) return '비 오는 날 추천';
+    if (weather.sky == Sky.snow) return '눈 오는 날 추천';
+    if (weather.isCold) return '추운 날 추천';
+    if (weather.isHot) return '더운 날 추천';
+    return '맑은 날 추천';
   }
 }

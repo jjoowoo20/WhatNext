@@ -90,7 +90,12 @@ void main() {
 
   testWidgets('추천 활동을 기록하고, 고치고, 지울 수 있다', (tester) async {
     await tester.pumpWidget(
-      WhatNextApp(auth: auth, records: records, favorites: fakeFavorites(auth)),
+      WhatNextApp(
+        auth: auth,
+        records: records,
+        favorites: fakeFavorites(auth),
+        weather: unknownWeather(),
+      ),
     );
     for (final label in ['30분', '무료', '혼자', '피곤함', '추천 받기']) {
       await tapText(tester, label);

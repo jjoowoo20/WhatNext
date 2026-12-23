@@ -50,6 +50,7 @@ void main() {
         auth: auth,
         records: fakeRecords(auth),
         favorites: fakeFavorites(auth, handle),
+        weather: unknownWeather(),
       ),
     );
 

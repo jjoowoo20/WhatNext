@@ -44,7 +44,7 @@ lib/
   models/        활동, 상황, 사용자 모델
   data/          데이터 불러오기, 서버 통신
   services/      추천 점수, 통계 계산
-  features/      화면별 코드 (shell, auth, home, activities, result, records, favorites, explore, roulette, stats, my)
+  features/      화면별 코드 (shell, auth, home, weather, activities, result, records, favorites, explore, roulette, stats, my)
   widgets/       공용 위젯
 server/          Node.js 서버와 MySQL 테이블
 ```
@@ -56,7 +56,8 @@ server/          Node.js 서버와 MySQL 테이블
 - [x] 2차: 서버, 회원가입, 로그인 (Node.js, MySQL)
 - [x] 2차: 활동 기록, 후기와 별점, 즐겨찾기
 - [ ] 2차: 사진 등록
-- [ ] 3차: 주변 장소 검색, 지도, 날씨 연동
+- [x] 3차: 날씨 연동
+- [ ] 3차: 주변 장소 검색, 지도
 - [x] 4차: 통계 그래프
 - [x] 4차: 취향 분석
 - [ ] 4차: 애니메이션 다듬기
@@ -71,4 +72,6 @@ server/          Node.js 서버와 MySQL 테이블
 
 취향은 별점과 즐겨찾기가 합쳐서 3개 이상일 때 반영합니다. 별점이 높은 활동과 특징(기분, 실내/실외)이 비슷한 활동의 점수가 올라갑니다.
 
-위치와 날씨는 아직 데이터가 없어 점수에서 빼고 나머지를 100점으로 환산합니다.
+날씨는 [Open-Meteo](https://open-meteo.com)(CC BY 4.0, 비상업적 이용 무료)에서 가져옵니다. 비나 눈이 오거나 5도 미만, 30도 이상이면 실내 활동, 맑으면 야외 활동의 점수가 올라갑니다.
+
+위치는 아직 데이터가 없어 점수에서 빼고, 취향이나 날씨를 모를 때도 나머지를 100점으로 환산합니다.
