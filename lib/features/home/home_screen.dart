@@ -2,8 +2,42 @@ import 'package:flutter/material.dart';
 
 import '../../data/activity_repository.dart';
 import '../../models/activity.dart';
+import '../../models/situation.dart';
+import '../result/result_screen.dart';
+import 'choice_section.dart';
 
-/// 지금은 전체 활동 목록만 보여준다. 상황 입력과 추천은 이후 추가한다.
+enum _TimeOption {
+  halfHour('30분', 30),
+  oneHour('1시간', 60),
+  twoHours('2시간', 120),
+  long('3시간 이상', null);
+
+  const _TimeOption(this.label, this.minutes);
+  final String label;
+  final int? minutes;
+}
+
+enum _BudgetOption {
+  free('무료', 0),
+  five('5천 원', 5000),
+  ten('1만 원', 10000),
+  plenty('2만 원 이상', null);
+
+  const _BudgetOption(this.label, this.won);
+  final String label;
+  final int? won;
+}
+
+enum _PlaceOption {
+  any('상관없음', null),
+  indoor('실내', true),
+  outdoor('실외', false);
+
+  const _PlaceOption(this.label, this.isIndoor);
+  final String label;
+  final bool? isIndoor;
+}
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.activityRepository});
 
@@ -14,68 +48,111 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final Future<List<Activity>> _activities = widget.activityRepository
-      .fetchAll();
+  _TimeOption? _time;
+  _BudgetOption? _budget;
+  Companion? _companion;
+  Mood? _mood;
+  _PlaceOption _place = _PlaceOption.any;
+
+  /// 필수 항목을 모두 고르기 전에는 null.
+  Situation? get _situation {
+    final time = _time;
+    final budget = _budget;
+    final companion = _companion;
+    final mood = _mood;
+    if (time == null || budget == null || companion == null || mood == null) {
+      return null;
+    }
+    return Situation(
+      availableMinutes: time.minutes,
+      budget: budget.won,
+      companion: companion,
+      mood: mood,
+      isIndoor: _place.isIndoor,
+    );
+  }
+
+  void _showResult(Situation situation) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ResultScreen(
+          activityRepository: widget.activityRepository,
+          situation: situation,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final situation = _situation;
     return Scaffold(
       appBar: AppBar(title: const Text('WhatNext')),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('지금 뭐 하지?', style: textTheme.headlineMedium),
-                const SizedBox(height: 4),
-                Text('고민은 짧게, 즐거움은 길게.', style: textTheme.bodyLarge),
-              ],
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('지금 어떤 상황이야?', style: textTheme.headlineSmall),
+                  const SizedBox(height: 20),
+                  ChoiceSection(
+                    title: '남은 시간',
+                    options: _TimeOption.values,
+                    labelOf: (o) => o.label,
+                    selected: _time,
+                    onSelected: (o) => setState(() => _time = o),
+                  ),
+                  ChoiceSection(
+                    title: '1인 예산',
+                    options: _BudgetOption.values,
+                    labelOf: (o) => o.label,
+                    selected: _budget,
+                    onSelected: (o) => setState(() => _budget = o),
+                  ),
+                  ChoiceSection(
+                    title: '누구랑?',
+                    options: Companion.values,
+                    labelOf: (o) => o.label,
+                    selected: _companion,
+                    onSelected: (o) => setState(() => _companion = o),
+                  ),
+                  ChoiceSection(
+                    title: '현재 기분',
+                    options: Mood.values,
+                    labelOf: (o) => o.label,
+                    selected: _mood,
+                    onSelected: (o) => setState(() => _mood = o),
+                  ),
+                  ChoiceSection(
+                    title: '장소',
+                    options: _PlaceOption.values,
+                    labelOf: (o) => o.label,
+                    selected: _place,
+                    onSelected: (o) => setState(() => _place = o),
+                  ),
+                ],
+              ),
             ),
           ),
-          Expanded(
-            child: FutureBuilder(
-              future: _activities,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return const Center(child: Text('활동을 불러오지 못했어요.'));
-                }
-                final activities = snapshot.data;
-                if (activities == null) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                return ListView.builder(
-                  itemCount: activities.length,
-                  itemBuilder: (context, i) => _ActivityTile(activities[i]),
-                );
-              },
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: FilledButton(
+                onPressed: situation == null
+                    ? null
+                    : () => _showResult(situation),
+                child: Text(situation == null ? '상황을 모두 골라 주세요' : '추천 받기'),
+              ),
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ActivityTile extends StatelessWidget {
-  const _ActivityTile(this.activity);
-
-  final Activity activity;
-
-  @override
-  Widget build(BuildContext context) {
-    final cost = activity.estimatedCost == 0
-        ? '무료'
-        : '예상 ${activity.estimatedCost}원';
-    return ListTile(
-      leading: Icon(
-        activity.isIndoor ? Icons.house_outlined : Icons.park_outlined,
-      ),
-      title: Text(activity.name),
-      subtitle: Text('$cost · 약 ${activity.durationMinutes}분'),
     );
   }
 }
