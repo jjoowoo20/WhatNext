@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/activity_repository.dart';
+import '../../data/photo_source.dart';
 import '../../models/activity.dart';
 import '../../widgets/panel.dart';
 import '../auth/auth_controller.dart';
@@ -15,6 +16,7 @@ class MyScreen extends StatelessWidget {
     super.key,
     required this.auth,
     required this.records,
+    required this.photos,
     required this.favorites,
     required this.activityRepository,
     required this.onRecord,
@@ -23,6 +25,7 @@ class MyScreen extends StatelessWidget {
 
   final AuthController auth;
   final RecordsController records;
+  final PhotoSource photos;
   final FavoritesController favorites;
   final ActivityRepository activityRepository;
   final ValueChanged<String> onRecord;
@@ -31,7 +34,8 @@ class MyScreen extends StatelessWidget {
   void _openRecords(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => RecordsScreen(auth: auth, records: records),
+        builder: (_) =>
+            RecordsScreen(auth: auth, records: records, photos: photos),
       ),
     );
   }

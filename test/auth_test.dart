@@ -87,6 +87,7 @@ void main() {
             activityRepository: const AssetActivityRepository(),
             onRecord: (_) {},
             onFindPlaces: (_) {},
+            photos: FakePhotoSource(),
           ),
         ),
       );
@@ -131,6 +132,7 @@ void main() {
             activityRepository: const AssetActivityRepository(),
             onRecord: (_) {},
             onFindPlaces: (_) {},
+            photos: FakePhotoSource(),
           ),
         ),
       );

@@ -31,3 +31,12 @@ CREATE TABLE IF NOT EXISTS favorites (
   PRIMARY KEY (user_id, activity_id),
   CONSTRAINT fk_favorites_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) DEFAULT CHARSET = utf8mb4;
+
+-- 기록 하나에 사진 한 장. 파일은 server/uploads에 두고 여기에는 이름만 저장한다.
+CREATE TABLE IF NOT EXISTS record_photos (
+  record_id INT UNSIGNED NOT NULL PRIMARY KEY,
+  file_name CHAR(36) NOT NULL,
+  content_type VARCHAR(20) NOT NULL,
+  CONSTRAINT fk_photos_record FOREIGN KEY (record_id) REFERENCES activity_records (id)
+    ON DELETE CASCADE
+) DEFAULT CHARSET = utf8mb4;

@@ -3,12 +3,15 @@ import 'package:flutter/services.dart';
 
 import '../../core/formatters.dart';
 import '../../data/api_client.dart';
+import '../../data/photo_source.dart';
 import '../../models/activity.dart';
 import '../../models/activity_record.dart';
 import '../../widgets/activity_emblem.dart';
 import '../../widgets/primary_button.dart';
 import '../auth/auth_controller.dart';
 import '../auth/ensure_signed_in.dart';
+import 'photo_field.dart';
+import 'record_photo.dart';
 import 'records_controller.dart';
 import 'star_rating.dart';
 
@@ -19,6 +22,7 @@ class RecordFormScreen extends StatefulWidget {
     super.key,
     required this.auth,
     required this.records,
+    required this.photos,
     required this.activityName,
     this.activity,
   }) : record = null;
@@ -27,12 +31,14 @@ class RecordFormScreen extends StatefulWidget {
     super.key,
     required this.auth,
     required this.records,
+    required this.photos,
     required ActivityRecord this.record,
   }) : activityName = record.activityName,
        activity = null;
 
   final AuthController auth;
   final RecordsController records;
+  final PhotoSource photos;
   final String activityName;
   final Activity? activity;
 
@@ -57,6 +63,14 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
   late int _rating = _initial?.rating ?? 0;
   late DateTime _doneOn =
       _initial?.doneOn ?? DateUtils.dateOnly(DateTime.now());
+
+  /// 서버에 저장된 기록. 새 기록은 처음 저장된 뒤부터 있다.
+  /// 사진만 실패해서 다시 저장할 때 기록이 두 번 생기지 않게 한다.
+  late ActivityRecord? _saved = widget.record;
+
+  /// 새로 골랐지만 아직 올리지 않은 사진.
+  Uint8List? _newPhoto;
+  bool _removesPhoto = false;
 
   bool _busy = false;
   String? _error;
@@ -107,17 +121,44 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
       cost: int.parse(_cost.text),
       doneOn: _doneOn,
     );
-    final record = widget.record;
     await _run(
-      () => record == null
-          ? widget.records.create(
-              activityId: widget.activity?.id,
-              activityName: widget.activityName,
-              review: review,
-            )
-          : widget.records.update(record, review),
-      record == null ? '기록했어요.' : '수정했어요.',
+      () => _saveAll(review),
+      widget.record == null ? '기록했어요.' : '수정했어요.',
     );
+  }
+
+  Future<void> _saveAll(Review review) async {
+    final previous = _saved;
+    final record = previous == null
+        ? await widget.records.create(
+            activityId: widget.activity?.id,
+            activityName: widget.activityName,
+            review: review,
+          )
+        : await widget.records.update(previous, review);
+    _saved = record;
+
+    final newPhoto = _newPhoto;
+    try {
+      if (newPhoto != null) {
+        _saved = await widget.records.setPhoto(record, newPhoto);
+      } else if (_removesPhoto && record.photoVersion != null) {
+        _saved = await widget.records.removePhoto(record);
+      }
+    } on ApiException catch (e) {
+      throw ApiException(
+        '기록은 저장했지만 사진은 반영하지 못했어요.\n${e.message}',
+        statusCode: e.statusCode,
+      );
+    }
+  }
+
+  Widget? _buildPhoto() {
+    final newPhoto = _newPhoto;
+    if (newPhoto != null) return PhotoPreview(newPhoto);
+    final saved = _saved;
+    if (saved?.photoVersion == null || _removesPhoto) return null;
+    return RecordPhoto(records: widget.records, record: saved!);
   }
 
   Future<void> _delete(ActivityRecord record) async {
@@ -251,6 +292,20 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
                     labelText: '한 줄 후기 (선택)',
                     alignLabelWithHint: true,
                   ),
+                ),
+                const SizedBox(height: 8),
+                PhotoField(
+                  source: widget.photos,
+                  current: _buildPhoto(),
+                  enabled: !_busy,
+                  onPicked: (bytes) => setState(() {
+                    _newPhoto = bytes;
+                    _removesPhoto = false;
+                  }),
+                  onRemoved: () => setState(() {
+                    _newPhoto = null;
+                    _removesPhoto = true;
+                  }),
                 ),
                 if (error != null) ...[
                   const SizedBox(height: 8),

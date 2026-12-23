@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:whatnext/data/api_client.dart';
 import 'package:whatnext/data/location_source.dart';
+import 'package:whatnext/data/photo_source.dart';
 import 'package:whatnext/data/place_source.dart';
 import 'package:whatnext/data/token_store.dart';
 import 'package:whatnext/data/weather_source.dart';
@@ -52,6 +55,27 @@ class FakeLocationSource implements LocationSource {
     final error = this.error;
     if (error != null) throw error;
     return here;
+  }
+}
+
+class FakePhotoSource implements PhotoSource {
+  FakePhotoSource({this.photo, this.error, this.hasCamera = false});
+
+  Uint8List? photo;
+  PhotoException? error;
+
+  /// 마지막으로 카메라를 골랐는지.
+  bool? usedCamera;
+
+  @override
+  final bool hasCamera;
+
+  @override
+  Future<Uint8List?> pick({required bool fromCamera}) async {
+    usedCamera = fromCamera;
+    final error = this.error;
+    if (error != null) throw error;
+    return photo;
   }
 }
 

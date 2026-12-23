@@ -47,6 +47,7 @@ class ActivityRecord {
     required this.activityId,
     required this.activityName,
     required this.review,
+    this.photoVersion,
   });
 
   factory ActivityRecord.fromJson(Map<String, dynamic> json) {
@@ -55,6 +56,7 @@ class ActivityRecord {
       activityId: json['activityId'] as String?,
       activityName: json['activityName'] as String,
       review: Review.fromJson(json),
+      photoVersion: json['photoVersion'] as String?,
     );
   }
 
@@ -64,4 +66,7 @@ class ActivityRecord {
   final String? activityId;
   final String activityName;
   final Review review;
+
+  /// 사진이 바뀔 때마다 달라지는 값. 사진이 없으면 null.
+  final String? photoVersion;
 }

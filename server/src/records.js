@@ -1,9 +1,13 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 
 import { HttpError } from './http_error.js';
+import { detectImageType } from './photo_store.js';
 
-const COLUMNS = `id, activity_id AS activityId, activity_name AS activityName, rating, comment,
-  duration_minutes AS durationMinutes, cost, done_on AS doneOn`;
+// photoVersion은 사진이 바뀔 때마다 달라지고, 사진이 없으면 NULL이다.
+const SELECT_RECORDS = `SELECT r.id, r.activity_id AS activityId, r.activity_name AS activityName,
+    r.rating, r.comment, r.duration_minutes AS durationMinutes, r.cost, r.done_on AS doneOn,
+    p.file_name AS photoVersion
+  FROM activity_records r LEFT JOIN record_photos p ON p.record_id = r.id`;
 
 function readInteger(body, key, { min, max, message }) {
   const value = body?.[key];
@@ -53,12 +57,12 @@ function readReview(body) {
 }
 
 /** requireUser 뒤에 연결한다. 모든 쿼리는 로그인한 사용자의 기록으로 제한한다. */
-export function recordsRouter({ pool }) {
+export function recordsRouter({ pool, photoStore }) {
   const router = Router();
 
   async function findRecord(id, userId) {
     const [rows] = await pool.execute(
-      `SELECT ${COLUMNS} FROM activity_records WHERE id = ? AND user_id = ?`,
+      `${SELECT_RECORDS} WHERE r.id = ? AND r.user_id = ?`,
       [id, userId],
     );
     if (rows.length === 0) throw new HttpError(404, '기록을 찾을 수 없어요.');
@@ -67,7 +71,7 @@ export function recordsRouter({ pool }) {
 
   router.get('/', async (req, res) => {
     const [records] = await pool.execute(
-      `SELECT ${COLUMNS} FROM activity_records WHERE user_id = ? ORDER BY done_on DESC, id DESC`,
+      `${SELECT_RECORDS} WHERE r.user_id = ? ORDER BY r.done_on DESC, r.id DESC`,
       [req.user.id],
     );
     res.json({ records });
@@ -115,12 +119,53 @@ export function recordsRouter({ pool }) {
   });
 
   router.delete('/:id', async (req, res) => {
-    const [result] = await pool.execute(
-      'DELETE FROM activity_records WHERE id = ? AND user_id = ?',
-      [req.params.id, req.user.id],
-    );
-    if (result.affectedRows === 0) throw new HttpError(404, '기록을 찾을 수 없어요.');
+    const { photoVersion } = await findRecord(req.params.id, req.user.id);
+    await pool.execute('DELETE FROM activity_records WHERE id = ? AND user_id = ?', [
+      req.params.id,
+      req.user.id,
+    ]);
+    if (photoVersion) await photoStore.remove(photoVersion);
     res.sendStatus(204);
+  });
+
+  router.get('/:id/photo', async (req, res) => {
+    await findRecord(req.params.id, req.user.id);
+    const [[photo]] = await pool.execute(
+      'SELECT file_name, content_type FROM record_photos WHERE record_id = ?',
+      [req.params.id],
+    );
+    if (!photo) throw new HttpError(404, '사진이 없어요.');
+    res.set({ 'Cache-Control': 'private, no-cache', 'X-Content-Type-Options': 'nosniff' });
+    res.type(photo.content_type);
+    res.sendFile(photo.file_name, { root: photoStore.root, cacheControl: false });
+  });
+
+  const readPhoto = express.raw({ type: 'application/octet-stream', limit: '5mb' });
+  router.put('/:id/photo', readPhoto, async (req, res) => {
+    const { photoVersion: previous } = await findRecord(req.params.id, req.user.id);
+    const contentType = Buffer.isBuffer(req.body) ? detectImageType(req.body) : null;
+    if (!contentType) throw new HttpError(400, 'JPG, PNG, WebP 사진만 올릴 수 있어요.');
+
+    const fileName = await photoStore.save(req.body);
+    try {
+      await pool.execute(
+        `INSERT INTO record_photos (record_id, file_name, content_type) VALUES (?, ?, ?) AS new
+          ON DUPLICATE KEY UPDATE file_name = new.file_name, content_type = new.content_type`,
+        [req.params.id, fileName, contentType],
+      );
+    } catch (error) {
+      await photoStore.remove(fileName);
+      throw error;
+    }
+    if (previous) await photoStore.remove(previous);
+    res.json({ record: await findRecord(req.params.id, req.user.id) });
+  });
+
+  router.delete('/:id/photo', async (req, res) => {
+    const { photoVersion } = await findRecord(req.params.id, req.user.id);
+    await pool.execute('DELETE FROM record_photos WHERE record_id = ?', [req.params.id]);
+    if (photoVersion) await photoStore.remove(photoVersion);
+    res.json({ record: await findRecord(req.params.id, req.user.id) });
   });
 
   router.param('id', (_req, _res, next, id) => {

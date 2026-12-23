@@ -23,7 +23,7 @@ function allowLocalWeb(req, res, next) {
   next();
 }
 
-export function createApp({ pool, jwtSecret, searchPlaces, webRoot }) {
+export function createApp({ pool, jwtSecret, searchPlaces, photoStore, webRoot }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(allowLocalWeb);
@@ -37,7 +37,7 @@ export function createApp({ pool, jwtSecret, searchPlaces, webRoot }) {
   });
   app.use('/places', placesRouter({ searchPlaces }));
   app.use('/favorites', signedIn, favoritesRouter({ pool }));
-  app.use('/records', signedIn, recordsRouter({ pool }));
+  app.use('/records', signedIn, recordsRouter({ pool, photoStore }));
 
   // 빌드한 웹앱이 있으면 함께 보여준다. 없으면 아래 404로 넘어간다.
   if (webRoot) app.use(express.static(webRoot));
@@ -49,6 +49,9 @@ export function createApp({ pool, jwtSecret, searchPlaces, webRoot }) {
   app.use((error, _req, res, _next) => {
     if (error instanceof HttpError) {
       return res.status(error.status).json({ error: error.message });
+    }
+    if (error.status === 413) {
+      return res.status(413).json({ error: '파일이 너무 커요. 사진은 5MB까지 올릴 수 있어요.' });
     }
     if (error.status >= 400 && error.status < 500) {
       return res.status(error.status).json({ error: '요청 형식이 올바르지 않아요.' });

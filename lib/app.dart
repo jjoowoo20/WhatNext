@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/app_theme.dart';
 import 'data/activity_repository.dart';
 import 'data/location_source.dart';
+import 'data/photo_source.dart';
 import 'data/place_source.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/favorites/favorites_controller.dart';
@@ -20,6 +21,7 @@ class WhatNextApp extends StatelessWidget {
     required this.weather,
     required this.places,
     required this.location,
+    this.photos = const DevicePhotoSource(),
     this.activityRepository = const AssetActivityRepository(),
   });
 
@@ -29,6 +31,7 @@ class WhatNextApp extends StatelessWidget {
   final WeatherController weather;
   final PlaceSource places;
   final LocationSource location;
+  final PhotoSource photos;
   final ActivityRepository activityRepository;
 
   @override
@@ -47,6 +50,7 @@ class WhatNextApp extends StatelessWidget {
         weather: weather,
         places: places,
         location: location,
+        photos: photos,
         activityRepository: activityRepository,
       ),
     );

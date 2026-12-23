@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -24,6 +25,9 @@ class ApiClient {
 
   static const _timeout = Duration(seconds: 10);
 
+  /// 사진은 느린 통신망에서 오래 걸릴 수 있다.
+  static const _fileTimeout = Duration(seconds: 60);
+
   final String baseUrl;
   final http.Client _client;
 
@@ -42,8 +46,24 @@ class ApiClient {
     String? token,
   }) => _send('PUT', path, body: body, token: token);
 
-  Future<void> delete(String path, {String? token}) =>
+  Future<Map<String, dynamic>> delete(String path, {String? token}) =>
       _send('DELETE', path, token: token);
+
+  Future<Map<String, dynamic>> putFile(
+    String path, {
+    required Uint8List bytes,
+    String? token,
+  }) async {
+    final request = _request('PUT', path, token)
+      ..headers['Content-Type'] = 'application/octet-stream'
+      ..bodyBytes = bytes;
+    return _readJson(await _execute(request, _fileTimeout));
+  }
+
+  Future<Uint8List> getFile(String path, {String? token}) async {
+    final request = _request('GET', path, token);
+    return (await _execute(request, _fileTimeout)).bodyBytes;
+  }
 
   Future<Map<String, dynamic>> _send(
     String method,
@@ -51,36 +71,48 @@ class ApiClient {
     Map<String, dynamic>? body,
     String? token,
   }) async {
-    final request = http.Request(method, Uri.parse('$baseUrl$path'));
-    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    final request = _request(method, path, token);
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
     }
+    return _readJson(await _execute(request, _timeout));
+  }
 
+  http.Request _request(String method, String path, String? token) {
+    final request = http.Request(method, Uri.parse('$baseUrl$path'));
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    return request;
+  }
+
+  /// 성공한 응답만 돌려주고, 나머지는 [ApiException]으로 바꾼다.
+  Future<http.Response> _execute(http.Request request, Duration timeout) async {
     final http.Response response;
     try {
       response = await _client
           .send(request)
           .then(http.Response.fromStream)
-          .timeout(_timeout);
+          .timeout(timeout);
     } on TimeoutException {
       throw const ApiException('서버가 응답하지 않아요.');
     } on http.ClientException {
       throw const ApiException('서버에 연결하지 못했어요.');
     }
 
-    if (response.statusCode == 204) return const {};
-    final json = _decode(response.bodyBytes);
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      if (json != null) return json;
-      throw const ApiException('서버 응답을 읽지 못했어요.');
+      return response;
     }
-    final error = json?['error'];
+    final error = _decode(response.bodyBytes)?['error'];
     throw ApiException(
       error is String ? error : '요청을 처리하지 못했어요.',
       statusCode: response.statusCode,
     );
+  }
+
+  Map<String, dynamic> _readJson(http.Response response) {
+    if (response.statusCode == 204) return const {};
+    return _decode(response.bodyBytes) ??
+        (throw const ApiException('서버 응답을 읽지 못했어요.'));
   }
 
   Map<String, dynamic>? _decode(List<int> bytes) {

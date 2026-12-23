@@ -147,6 +147,7 @@ void main() {
         home: RecordFormScreen.create(
           auth: auth,
           records: records,
+          photos: FakePhotoSource(),
           activityName: '떡볶이 먹기',
         ),
       ),
@@ -172,6 +173,7 @@ void main() {
         home: RecordFormScreen.create(
           auth: auth,
           records: records,
+          photos: FakePhotoSource(),
           activityName: '떡볶이 먹기',
         ),
       ),

@@ -27,14 +27,19 @@ test('기록을 만들고, 보고, 고치고, 지울 수 있다', async () => {
   const created = await server.request('POST', '/records', { token, body: record });
   assert.equal(created.status, 201);
   const { id, ...saved } = created.body.record;
-  assert.deepEqual(saved, record);
+  assert.deepEqual(saved, { ...record, photoVersion: null });
 
   const change = { ...record, rating: 3, comment: '', cost: 0, activityName: '바꿀 수 없음' };
   // 같은 내용으로 다시 저장해도 성공해야 한다.
   for (let i = 0; i < 2; i++) {
     const updated = await server.request('PUT', `/records/${id}`, { token, body: change });
     assert.equal(updated.status, 200);
-    assert.deepEqual(updated.body.record, { ...change, id, activityName: record.activityName });
+    assert.deepEqual(updated.body.record, {
+      ...change,
+      id,
+      activityName: record.activityName,
+      photoVersion: null,
+    });
   }
 
   assert.equal((await server.request('DELETE', `/records/${id}`, { token })).status, 204);

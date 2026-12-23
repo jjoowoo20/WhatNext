@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/activity_repository.dart';
 import '../../data/location_source.dart';
+import '../../data/photo_source.dart';
 import '../../data/place_source.dart';
 import '../../models/activity.dart';
 import '../auth/auth_controller.dart';
@@ -27,6 +28,7 @@ class MainShell extends StatefulWidget {
     required this.weather,
     required this.places,
     required this.location,
+    required this.photos,
     required this.activityRepository,
   });
 
@@ -36,6 +38,7 @@ class MainShell extends StatefulWidget {
   final WeatherController weather;
   final PlaceSource places;
   final LocationSource location;
+  final PhotoSource photos;
   final ActivityRepository activityRepository;
 
   @override
@@ -83,6 +86,7 @@ class _MainShellState extends State<MainShell> {
         builder: (_) => RecordFormScreen.create(
           auth: widget.auth,
           records: widget.records,
+          photos: widget.photos,
           activityName: name,
           activity: _activitiesByName[name],
         ),
@@ -144,6 +148,7 @@ class _MainShellState extends State<MainShell> {
           ),
           MyScreen(
             auth: widget.auth,
+            photos: widget.photos,
             records: widget.records,
             favorites: widget.favorites,
             activityRepository: widget.activityRepository,

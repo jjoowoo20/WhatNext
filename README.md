@@ -41,6 +41,8 @@ npm run dev
 
 주변 장소를 찾으려면 [카카오 개발자 사이트](https://developers.kakao.com)에서 받은 REST API 키를 `server/.env`의 `KAKAO_REST_API_KEY`에 넣고 서버를 다시 켭니다. 지도는 키 없이 OpenStreetMap으로 표시합니다.
 
+후기 사진은 `server/uploads`에 저장되며 GitHub에는 올라가지 않습니다. 한 장에 5MB까지이고, 본인만 볼 수 있습니다.
+
 테이블은 서버가 시작할 때 자동으로 만들어집니다. 테스트는 `npm test`로 실행하며, 별도의 `whatnext_test` DB를 씁니다.
 
 ## 폴더 구조
@@ -64,7 +66,7 @@ server/          Node.js 서버와 MySQL 테이블
 - [x] 1차: 상황 입력, 조건별 추천, 랜덤 룰렛
 - [x] 2차: 서버, 회원가입, 로그인 (Node.js, MySQL)
 - [x] 2차: 활동 기록, 후기와 별점, 즐겨찾기
-- [ ] 2차: 사진 등록
+- [x] 2차: 사진 등록
 - [x] 3차: 날씨 연동
 - [x] 3차: 주변 장소 검색, 지도
 - [x] 4차: 통계 그래프
