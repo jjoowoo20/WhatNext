@@ -60,6 +60,15 @@ function readReview(body) {
 export function recordsRouter({ pool, photoStore }) {
   const router = Router();
 
+  /** 기록에서는 이미 빠진 사진이므로, 지우지 못해도 요청을 실패시키지 않는다. */
+  async function removePhoto(name) {
+    try {
+      await photoStore.remove(name);
+    } catch (error) {
+      console.error('사진을 지우지 못했습니다:', error.message);
+    }
+  }
+
   async function findRecord(id, userId) {
     const [rows] = await pool.execute(
       `${SELECT_RECORDS} WHERE r.id = ? AND r.user_id = ?`,
@@ -120,11 +129,13 @@ export function recordsRouter({ pool, photoStore }) {
 
   router.delete('/:id', async (req, res) => {
     const { photoVersion } = await findRecord(req.params.id, req.user.id);
+    // 외래 키를 지원하지 않는 호환 DB에서도 남지 않게 직접 지운다.
+    await pool.execute('DELETE FROM record_photos WHERE record_id = ?', [req.params.id]);
     await pool.execute('DELETE FROM activity_records WHERE id = ? AND user_id = ?', [
       req.params.id,
       req.user.id,
     ]);
-    if (photoVersion) await photoStore.remove(photoVersion);
+    if (photoVersion) await removePhoto(photoVersion);
     res.sendStatus(204);
   });
 
@@ -135,9 +146,10 @@ export function recordsRouter({ pool, photoStore }) {
       [req.params.id],
     );
     if (!photo) throw new HttpError(404, '사진이 없어요.');
+    const bytes = await photoStore.read(photo.file_name);
+    if (!bytes) throw new HttpError(404, '사진이 없어요.');
     res.set({ 'Cache-Control': 'private, no-cache', 'X-Content-Type-Options': 'nosniff' });
-    res.type(photo.content_type);
-    res.sendFile(photo.file_name, { root: photoStore.root, cacheControl: false });
+    res.type(photo.content_type).send(bytes);
   });
 
   const readPhoto = express.raw({ type: 'application/octet-stream', limit: '5mb' });
@@ -149,22 +161,23 @@ export function recordsRouter({ pool, photoStore }) {
     const fileName = await photoStore.save(req.body);
     try {
       await pool.execute(
-        `INSERT INTO record_photos (record_id, file_name, content_type) VALUES (?, ?, ?) AS new
-          ON DUPLICATE KEY UPDATE file_name = new.file_name, content_type = new.content_type`,
+        `INSERT INTO record_photos (record_id, file_name, content_type) VALUES (?, ?, ?)
+          ON DUPLICATE KEY UPDATE file_name = VALUES(file_name),
+            content_type = VALUES(content_type)`,
         [req.params.id, fileName, contentType],
       );
     } catch (error) {
-      await photoStore.remove(fileName);
+      await removePhoto(fileName);
       throw error;
     }
-    if (previous) await photoStore.remove(previous);
+    if (previous) await removePhoto(previous);
     res.json({ record: await findRecord(req.params.id, req.user.id) });
   });
 
   router.delete('/:id/photo', async (req, res) => {
     const { photoVersion } = await findRecord(req.params.id, req.user.id);
     await pool.execute('DELETE FROM record_photos WHERE record_id = ?', [req.params.id]);
-    if (photoVersion) await photoStore.remove(photoVersion);
+    if (photoVersion) await removePhoto(photoVersion);
     res.json({ record: await findRecord(req.params.id, req.user.id) });
   });
 

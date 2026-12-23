@@ -1,4 +1,5 @@
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
 
 import { authRouter, requireUser } from './auth.js';
 import { favoritesRouter } from './favorites.js';
@@ -23,19 +24,44 @@ function allowLocalWeb(req, res, next) {
   next();
 }
 
-export function createApp({ pool, jwtSecret, searchPlaces, photoStore, webRoot }) {
+/** 한 주소에서 오는 요청 횟수를 제한한다. 학교처럼 여럿이 한 주소를 쓰는 곳도 고려한다. */
+function limit(windowMinutes, max) {
+  return rateLimit({
+    windowMs: windowMinutes * 60_000,
+    limit: max,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: () => {
+      throw new HttpError(429, '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.');
+    },
+  });
+}
+
+export function createApp({
+  pool,
+  jwtSecret,
+  searchPlaces,
+  photoStore,
+  webRoot,
+  trustProxy = 0,
+  authLimit = 200,
+}) {
   const app = express();
+  app.set('trust proxy', trustProxy);
   app.disable('x-powered-by');
   app.use(allowLocalWeb);
   app.use(express.json());
 
-  app.use('/auth', authRouter({ pool, jwtSecret }));
+  // 호스팅이 서버가 살아 있는지 확인하는 주소.
+  app.get('/healthz', (_req, res) => res.sendStatus(200));
+
+  app.use('/auth', limit(15, authLimit), authRouter({ pool, jwtSecret }));
 
   const signedIn = requireUser({ pool, jwtSecret });
   app.get('/me', signedIn, (req, res) => {
     res.json({ user: req.user });
   });
-  app.use('/places', placesRouter({ searchPlaces }));
+  app.use('/places', limit(1, 120), placesRouter({ searchPlaces }));
   app.use('/favorites', signedIn, favoritesRouter({ pool }));
   app.use('/records', signedIn, recordsRouter({ pool, photoStore }));
 

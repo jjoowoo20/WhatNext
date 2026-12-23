@@ -45,6 +45,16 @@ npm run dev
 
 테이블은 서버가 시작할 때 자동으로 만들어집니다. 테스트는 `npm test`로 실행하며, 별도의 `whatnext_test` DB를 씁니다.
 
+## 배포
+
+`main`에 푸시하면 GitHub Actions가 웹앱을 빌드해 `deploy` 브랜치에 올리고, Render가 이를 보고 다시 배포합니다.
+
+1. [TiDB Cloud](https://tidbcloud.com)에서 Starter 인스턴스를 만들고 접속 정보를 확인합니다. (MySQL 호환)
+2. [Render](https://render.com)에서 New > Blueprint로 이 레포를 연결합니다. 설정은 `render.yaml`에 있습니다.
+3. `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `KAKAO_REST_API_KEY`를 Render 화면에 입력합니다.
+
+무료 서버는 15분 동안 접속이 없으면 잠들고, 다음 접속 때 깨어나는 데 1분쯤 걸립니다.
+
 ## 폴더 구조
 
 ```

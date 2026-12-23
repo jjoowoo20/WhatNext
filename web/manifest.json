@@ -1,11 +1,11 @@
 {
-    "name": "whatnext",
-    "short_name": "whatnext",
+    "name": "WhatNext",
+    "short_name": "WhatNext",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#252836",
+    "theme_color": "#252836",
+    "description": "시간, 예산, 기분, 날씨에 맞는 활동을 추천해요.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

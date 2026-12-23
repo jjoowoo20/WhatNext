@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /** 파일 앞부분으로 실제 형식을 알아낸다. 지원하지 않으면 null. */
@@ -12,23 +12,45 @@ export function detectImageType(bytes) {
   return null;
 }
 
-/** 사진 파일을 폴더 하나에 무작위 이름으로 보관한다. */
-export function createPhotoStore(root) {
+// 두 보관소 모두 save는 무작위 이름을 돌려주고, read는 사진이 없으면 null을 돌려준다.
+
+/** 사진을 폴더에 파일로 보관한다. */
+export function createFilePhotoStore(root) {
   return {
-    root,
     async save(bytes) {
-      const fileName = randomUUID();
+      const name = randomUUID();
       await mkdir(root, { recursive: true });
-      await writeFile(join(root, fileName), bytes);
-      return fileName;
+      await writeFile(join(root, name), bytes);
+      return name;
     },
-    async remove(fileName) {
+    async read(name) {
       try {
-        await rm(join(root, fileName), { force: true });
+        return await readFile(join(root, name));
       } catch (error) {
-        // DB에서는 이미 지워졌으므로 요청을 실패시키지 않는다.
-        console.error('사진 파일을 지우지 못했습니다:', error.message);
+        if (error.code === 'ENOENT') return null;
+        throw error;
       }
+    },
+    async remove(name) {
+      await rm(join(root, name), { force: true });
+    },
+  };
+}
+
+/** 사진을 DB에 보관한다. 재시작하면 파일이 사라지는 무료 호스팅에서 쓴다. */
+export function createDatabasePhotoStore(pool) {
+  return {
+    async save(bytes) {
+      const name = randomUUID();
+      await pool.query('INSERT INTO photo_files (name, bytes) VALUES (?, ?)', [name, bytes]);
+      return name;
+    },
+    async read(name) {
+      const [rows] = await pool.execute('SELECT bytes FROM photo_files WHERE name = ?', [name]);
+      return rows[0]?.bytes ?? null;
+    },
+    async remove(name) {
+      await pool.execute('DELETE FROM photo_files WHERE name = ?', [name]);
     },
   };
 }

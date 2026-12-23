@@ -40,3 +40,9 @@ CREATE TABLE IF NOT EXISTS record_photos (
   CONSTRAINT fk_photos_record FOREIGN KEY (record_id) REFERENCES activity_records (id)
     ON DELETE CASCADE
 ) DEFAULT CHARSET = utf8mb4;
+
+-- 사진을 파일 대신 DB에 보관할 때(PHOTO_STORAGE=database)만 쓴다.
+CREATE TABLE IF NOT EXISTS photo_files (
+  name CHAR(36) NOT NULL PRIMARY KEY,
+  bytes MEDIUMBLOB NOT NULL
+) DEFAULT CHARSET = utf8mb4;

@@ -1,0 +1,37 @@
+# Render의 New > Blueprint로 이 레포를 연결하면 이 설정대로 만들어진다.
+# sync: false인 값은 Render 화면에서 직접 입력하며, 레포에 적지 않는다.
+services:
+  - type: web
+    name: whatnext
+    runtime: node
+    plan: free
+    region: singapore
+    branch: deploy
+    buildCommand: npm ci --omit=dev --prefix server
+    startCommand: node server/src/index.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: 1
+      - key: PHOTO_STORAGE
+        value: database
+      - key: DB_SSL
+        value: "true"
+      - key: DB_NAME
+        value: whatnext
+      - key: DB_PORT
+        value: 4000
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: KAKAO_REST_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
