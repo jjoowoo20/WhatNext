@@ -4,14 +4,21 @@ import '../../core/formatters.dart';
 import '../../data/activity_repository.dart';
 import '../../models/situation.dart';
 import '../../services/recommender.dart';
+import '../../services/taste_profile.dart';
+import '../../widgets/activity_emblem.dart';
+import '../../widgets/panel.dart';
+import '../../widgets/primary_button.dart';
+import '../activities/activity_card.dart';
 import '../favorites/favorite_button.dart';
 import '../favorites/favorites_controller.dart';
+import '../records/records_controller.dart';
 import '../roulette/roulette_items.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({
     super.key,
     required this.activityRepository,
+    required this.records,
     required this.favorites,
     required this.situation,
     required this.onSendToRoulette,
@@ -19,6 +26,7 @@ class ResultScreen extends StatefulWidget {
   });
 
   final ActivityRepository activityRepository;
+  final RecordsController records;
   final FavoritesController favorites;
   final Situation situation;
 
@@ -33,19 +41,25 @@ class ResultScreen extends StatefulWidget {
 }
 
 class _ResultScreenState extends State<ResultScreen> {
-  static const _maxResults = 10;
+  /// 1위와 두 칸씩 네 줄.
+  static const _maxResults = 9;
 
   /// 룰렛에는 상위 추천만 넣어 글자가 읽히게 한다.
   static const _rouletteCount = 6;
 
+  /// 보는 동안 하트를 눌러도 순서가 바뀌지 않게 한 번만 계산한다.
   late final Future<List<Recommendation>> _results = _load();
 
   Future<List<Recommendation>> _load() async {
     final activities = await widget.activityRepository.fetchAll();
-    return const Recommender()
-        .recommend(activities, widget.situation)
-        .take(_maxResults)
-        .toList();
+    final taste = TasteProfile.from(
+      activities: activities,
+      records: widget.records.records ?? const [],
+      favoriteIds: widget.favorites.ids ?? const {},
+    );
+    return Recommender(
+      taste: taste,
+    ).recommend(activities, widget.situation).take(_maxResults).toList();
   }
 
   void _sendToRoulette(List<Recommendation> results) {
@@ -77,34 +91,45 @@ class _ResultScreenState extends State<ResultScreen> {
               ),
             );
           }
-          final list = ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: results.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (_, i) => _ResultCard(
-              results[i],
-              highlighted: i == 0,
-              favorites: widget.favorites,
-              onRecord: () => widget.onRecord(results[i].activity.name),
-            ),
-          );
-          if (results.length < RouletteItems.minCount) return list;
           return Column(
             children: [
-              Expanded(child: list),
-              SafeArea(
-                top: false,
-                minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: FilledButton.icon(
-                    onPressed: () => _sendToRoulette(results),
-                    icon: const Icon(Icons.casino_outlined),
-                    label: const Text('룰렛으로 정하기'),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _BestCard(
+                        results.first,
+                        favorites: widget.favorites,
+                        onRecord: widget.onRecord,
+                      ),
+                      const SizedBox(height: 20),
+                      ActivityGrid(
+                        cards: [
+                          for (final r in results.skip(1))
+                            ActivityCard(
+                              activity: r.activity,
+                              favorites: widget.favorites,
+                              onRecord: widget.onRecord,
+                              recommendation: r,
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
+              if (results.length >= RouletteItems.minCount)
+                SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: PrimaryButton(
+                    onPressed: () => _sendToRoulette(results),
+                    icon: Icons.casino_outlined,
+                    label: '룰렛으로 정하기',
+                  ),
+                ),
             ],
           );
         },
@@ -113,108 +138,73 @@ class _ResultScreenState extends State<ResultScreen> {
   }
 }
 
-class _ResultCard extends StatelessWidget {
-  const _ResultCard(
+/// 1위 추천을 크게 보여준다.
+class _BestCard extends StatelessWidget {
+  const _BestCard(
     this.result, {
-    required this.highlighted,
     required this.favorites,
     required this.onRecord,
   });
 
   final Recommendation result;
-
-  /// 1위 추천은 색을 다르게 해 눈에 띄게 한다.
-  final bool highlighted;
   final FavoritesController favorites;
-  final VoidCallback onRecord;
+  final ValueChanged<String> onRecord;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final activity = result.activity;
-    final foreground = highlighted
-        ? colors.onPrimaryContainer
-        : colors.onSurface;
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: highlighted
-          ? colors.primaryContainer
-          : colors.surfaceContainerHigh,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
-        child: Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        activity.name,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: foreground,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${formatEstimatedCost(activity.estimatedCost)} · '
-                        '${formatEstimatedDuration(activity.durationMinutes)}',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: foreground,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Column(
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              ActivityEmblem(activityId: activity.id, size: 104),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${result.score}%',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: foreground,
-                        fontWeight: FontWeight.bold,
+                      '지금 딱 맞는 1순위',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: colors.primary,
                       ),
                     ),
+                    const SizedBox(height: 2),
+                    Text(activity.name, style: theme.textTheme.headlineSmall),
+                    const SizedBox(height: 4),
                     Text(
-                      '적합도',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: foreground,
-                      ),
+                      '${formatEstimatedCost(activity.estimatedCost)} · '
+                      '${formatEstimatedDuration(activity.durationMinutes)}',
+                      style: theme.textTheme.bodyMedium,
                     ),
+                    const SizedBox(height: 4),
+                    Text(result.reasons.take(3).join(' · '), style: muted),
                   ],
                 ),
-                const SizedBox(width: 8),
-              ],
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    result.reasons.join(' · '),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: foreground,
-                    ),
-                  ),
-                ),
-                FavoriteButton(
-                  favorites: favorites,
-                  activityId: activity.id,
-                  color: foreground,
-                ),
-                TextButton(
-                  onPressed: onRecord,
-                  style: TextButton.styleFrom(foregroundColor: foreground),
-                  child: const Text('해봤어요'),
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              MatchScore(result.score),
+              const Spacer(),
+              FavoriteButton(favorites: favorites, activityId: activity.id),
+              TextButton(
+                onPressed: () => onRecord(activity.name),
+                child: const Text('해봤어요'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

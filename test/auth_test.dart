@@ -85,6 +85,7 @@ void main() {
             records: fakeRecords(auth),
             favorites: fakeFavorites(auth),
             activityRepository: const AssetActivityRepository(),
+            onRecord: (_) {},
           ),
         ),
       );
@@ -127,6 +128,7 @@ void main() {
             records: fakeRecords(auth),
             favorites: fakeFavorites(auth),
             activityRepository: const AssetActivityRepository(),
+            onRecord: (_) {},
           ),
         ),
       );

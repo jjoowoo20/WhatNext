@@ -73,18 +73,28 @@ class _MainShellState extends State<MainShell> {
         children: [
           HomeScreen(
             activityRepository: widget.activityRepository,
+            records: widget.records,
             favorites: widget.favorites,
             onSendToRoulette: _openRoulette,
             onRecord: _recordActivity,
           ),
-          const ExploreScreen(),
+          ExploreScreen(
+            activityRepository: widget.activityRepository,
+            favorites: widget.favorites,
+            onRecord: _recordActivity,
+          ),
           RouletteScreen(items: _rouletteItems, onRecord: _recordActivity),
-          StatsScreen(auth: widget.auth, records: widget.records),
+          StatsScreen(
+            auth: widget.auth,
+            records: widget.records,
+            activityRepository: widget.activityRepository,
+          ),
           MyScreen(
             auth: widget.auth,
             records: widget.records,
             favorites: widget.favorites,
             activityRepository: widget.activityRepository,
+            onRecord: _recordActivity,
           ),
         ],
       ),
@@ -98,8 +108,8 @@ class _MainShellState extends State<MainShell> {
             label: '홈',
           ),
           NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map),
+            icon: Icon(Icons.grid_view_outlined),
+            selectedIcon: Icon(Icons.grid_view_rounded),
             label: '탐색',
           ),
           NavigationDestination(

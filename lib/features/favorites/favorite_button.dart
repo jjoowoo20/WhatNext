@@ -9,12 +9,10 @@ class FavoriteButton extends StatefulWidget {
     super.key,
     required this.favorites,
     required this.activityId,
-    this.color,
   });
 
   final FavoritesController favorites;
   final String activityId;
-  final Color? color;
 
   @override
   State<FavoriteButton> createState() => _FavoriteButtonState();
@@ -44,10 +42,12 @@ class _FavoriteButtonState extends State<FavoriteButton> {
       listenable: widget.favorites,
       builder: (context, _) {
         final favorite = widget.favorites.contains(widget.activityId);
+        final colors = Theme.of(context).colorScheme;
+        final color = favorite ? colors.primary : colors.onSurfaceVariant;
         return IconButton(
           tooltip: favorite ? '즐겨찾기 해제' : '즐겨찾기 추가',
-          color: widget.color,
-          disabledColor: widget.color,
+          color: color,
+          disabledColor: color,
           onPressed: _busy ? null : () => _toggle(!favorite),
           icon: Icon(favorite ? Icons.favorite : Icons.favorite_border),
         );

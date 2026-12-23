@@ -4,8 +4,11 @@ import '../../data/activity_repository.dart';
 import '../../models/activity.dart';
 import '../../models/situation.dart';
 import '../favorites/favorites_controller.dart';
+import '../records/records_controller.dart';
 import '../result/result_screen.dart';
+import '../../widgets/primary_button.dart';
 import 'choice_section.dart';
+import 'home_header.dart';
 
 enum _TimeOption {
   halfHour('30분', 30),
@@ -43,12 +46,14 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.activityRepository,
+    required this.records,
     required this.favorites,
     required this.onSendToRoulette,
     required this.onRecord,
   });
 
   final ActivityRepository activityRepository;
+  final RecordsController records;
   final FavoritesController favorites;
   final ValueChanged<List<String>> onSendToRoulette;
   final ValueChanged<String> onRecord;
@@ -87,6 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute<void>(
         builder: (_) => ResultScreen(
           activityRepository: widget.activityRepository,
+          records: widget.records,
           favorites: widget.favorites,
           situation: situation,
           onSendToRoulette: widget.onSendToRoulette,
@@ -96,75 +102,88 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  static IconData _companionIcon(Companion companion) => switch (companion) {
+    Companion.alone => Icons.person_rounded,
+    Companion.friends => Icons.groups_rounded,
+    Companion.family => Icons.family_restroom_rounded,
+  };
+
+  static IconData _moodIcon(Mood mood) => switch (mood) {
+    Mood.bored => Icons.sentiment_neutral_rounded,
+    Mood.active => Icons.bolt_rounded,
+    Mood.tired => Icons.bedtime_rounded,
+    Mood.healing => Icons.spa_rounded,
+  };
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final situation = _situation;
     return Scaffold(
-      appBar: AppBar(title: const Text('WhatNext')),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('지금 어떤 상황이야?', style: textTheme.headlineSmall),
-                  const SizedBox(height: 20),
-                  ChoiceSection(
-                    title: '남은 시간',
-                    options: _TimeOption.values,
-                    labelOf: (o) => o.label,
-                    selected: _time,
-                    onSelected: (o) => setState(() => _time = o),
-                  ),
-                  ChoiceSection(
-                    title: '1인 예산',
-                    options: _BudgetOption.values,
-                    labelOf: (o) => o.label,
-                    selected: _budget,
-                    onSelected: (o) => setState(() => _budget = o),
-                  ),
-                  ChoiceSection(
-                    title: '누구랑?',
-                    options: Companion.values,
-                    labelOf: (o) => o.label,
-                    selected: _companion,
-                    onSelected: (o) => setState(() => _companion = o),
-                  ),
-                  ChoiceSection(
-                    title: '현재 기분',
-                    options: Mood.values,
-                    labelOf: (o) => o.label,
-                    selected: _mood,
-                    onSelected: (o) => setState(() => _mood = o),
-                  ),
-                  ChoiceSection(
-                    title: '장소',
-                    options: _PlaceOption.values,
-                    labelOf: (o) => o.label,
-                    selected: _place,
-                    onSelected: (o) => setState(() => _place = o),
-                  ),
-                ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            HomeHeader(auth: widget.favorites.auth),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('지금 어떤 상황이야?', style: textTheme.headlineSmall),
+                    const SizedBox(height: 14),
+                    ChoiceSection(
+                      title: '남은 시간',
+                      options: _TimeOption.values,
+                      labelOf: (o) => o.label,
+                      selected: _time,
+                      onSelected: (o) => setState(() => _time = o),
+                    ),
+                    ChoiceSection(
+                      title: '1인 예산',
+                      options: _BudgetOption.values,
+                      labelOf: (o) => o.label,
+                      selected: _budget,
+                      onSelected: (o) => setState(() => _budget = o),
+                    ),
+                    ChoiceSection(
+                      title: '누구랑?',
+                      options: Companion.values,
+                      iconOf: _companionIcon,
+                      labelOf: (o) => o.label,
+                      selected: _companion,
+                      onSelected: (o) => setState(() => _companion = o),
+                    ),
+                    ChoiceSection(
+                      title: '현재 기분',
+                      options: Mood.values,
+                      iconOf: _moodIcon,
+                      labelOf: (o) => o.label,
+                      selected: _mood,
+                      onSelected: (o) => setState(() => _mood = o),
+                    ),
+                    ChoiceSection(
+                      title: '장소',
+                      options: _PlaceOption.values,
+                      labelOf: (o) => o.label,
+                      selected: _place,
+                      onSelected: (o) => setState(() => _place = o),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: FilledButton(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: PrimaryButton(
                 onPressed: situation == null
                     ? null
                     : () => _showResult(situation),
-                child: Text(situation == null ? '상황을 모두 골라 주세요' : '추천 받기'),
+                label: situation == null ? '상황을 모두 골라 주세요' : '추천 받기',
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

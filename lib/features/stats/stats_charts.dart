@@ -71,15 +71,18 @@ class ColumnChart extends StatelessWidget {
 
 /// 이름이 긴 항목의 순위를 가로 막대로 비교한다.
 class RankedBarChart extends StatelessWidget {
-  const RankedBarChart({super.key, required this.bars});
+  const RankedBarChart({super.key, required this.bars, this.maxValue});
 
   final List<ChartBar> bars;
+
+  /// 막대가 가득 차는 값. 없으면 가장 큰 값에 맞춘다.
+  final num? maxValue;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final maxValue = _maxValue(bars);
+    final maxValue = this.maxValue ?? _maxValue(bars);
     return Column(
       children: [
         for (final (i, bar) in bars.indexed) ...[

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/activity_repository.dart';
+import '../../widgets/panel.dart';
 import '../auth/auth_controller.dart';
 import '../auth/signed_in_view.dart';
 import '../favorites/favorites_controller.dart';
@@ -15,12 +16,14 @@ class MyScreen extends StatelessWidget {
     required this.records,
     required this.favorites,
     required this.activityRepository,
+    required this.onRecord,
   });
 
   final AuthController auth;
   final RecordsController records;
   final FavoritesController favorites;
   final ActivityRepository activityRepository;
+  final ValueChanged<String> onRecord;
 
   void _openRecords(BuildContext context) {
     Navigator.of(context).push(
@@ -36,6 +39,7 @@ class MyScreen extends StatelessWidget {
         builder: (_) => FavoritesScreen(
           favorites: favorites,
           activityRepository: activityRepository,
+          onRecord: onRecord,
         ),
       ),
     );
@@ -49,32 +53,81 @@ class MyScreen extends StatelessWidget {
         auth: auth,
         signedOutText: '로그인하면 활동 기록과 즐겨찾기를 저장할 수 있어요.',
         builder: (context, user) => ListView(
+          padding: const EdgeInsets.all(16),
           children: [
-            ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.person)),
-              title: Text(user.nickname),
-              subtitle: Text(user.email),
+            Panel(
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 32,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                    child: const Icon(Icons.person_rounded, size: 36),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          user.nickname,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        Text(
+                          user.email,
+                          style: TextStyle(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.history),
-              title: const Text('내 활동 기록'),
-              trailing: const Icon(Icons.chevron_right),
+            const SizedBox(height: 12),
+            _MenuTile(
+              icon: Icons.history,
+              label: '내 활동 기록',
               onTap: () => _openRecords(context),
             ),
-            ListTile(
-              leading: const Icon(Icons.favorite_border),
-              title: const Text('즐겨찾기'),
-              trailing: const Icon(Icons.chevron_right),
+            const SizedBox(height: 12),
+            _MenuTile(
+              icon: Icons.favorite_border,
+              label: '즐겨찾기',
               onTap: () => _openFavorites(context),
             ),
-            ListTile(
-              leading: const Icon(Icons.logout),
-              title: const Text('로그아웃'),
-              onTap: auth.logout,
-            ),
+            const SizedBox(height: 12),
+            _MenuTile(icon: Icons.logout, label: '로그아웃', onTap: auth.logout),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Panel(
+      padding: EdgeInsets.zero,
+      child: ListTile(
+        leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+        title: Text(label),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
   }

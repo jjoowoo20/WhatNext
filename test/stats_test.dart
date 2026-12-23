@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:whatnext/data/activity_repository.dart';
 import 'package:whatnext/features/stats/stats_screen.dart';
 import 'package:whatnext/models/activity_record.dart';
 import 'package:whatnext/services/record_stats.dart';
@@ -123,7 +124,11 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        home: StatsScreen(auth: auth, records: records),
+        home: StatsScreen(
+          auth: auth,
+          records: records,
+          activityRepository: const AssetActivityRepository(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

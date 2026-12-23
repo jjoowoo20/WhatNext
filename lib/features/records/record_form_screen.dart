@@ -5,6 +5,8 @@ import '../../core/formatters.dart';
 import '../../data/api_client.dart';
 import '../../models/activity.dart';
 import '../../models/activity_record.dart';
+import '../../widgets/activity_emblem.dart';
+import '../../widgets/primary_button.dart';
 import '../auth/auth_controller.dart';
 import '../auth/ensure_signed_in.dart';
 import 'records_controller.dart';
@@ -181,6 +183,13 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Center(
+                  child: ActivityEmblem(
+                    activityId: record?.activityId ?? widget.activity?.id,
+                    size: 96,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Text(
                   widget.activityName,
                   textAlign: TextAlign.center,
@@ -241,7 +250,6 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
                   decoration: const InputDecoration(
                     labelText: '한 줄 후기 (선택)',
                     alignLabelWithHint: true,
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 if (error != null) ...[
@@ -255,12 +263,9 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
                   ),
                 ],
                 const SizedBox(height: 16),
-                SizedBox(
-                  height: 52,
-                  child: FilledButton(
-                    onPressed: _busy ? null : _save,
-                    child: Text(_busy ? '잠시만요…' : '저장'),
-                  ),
+                PrimaryButton(
+                  onPressed: _busy ? null : _save,
+                  label: _busy ? '잠시만요…' : '저장',
                 ),
               ],
             ),
@@ -294,11 +299,7 @@ class _NumberField extends StatelessWidget {
       validator: validator,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      decoration: InputDecoration(
-        labelText: label,
-        suffixText: unit,
-        border: const OutlineInputBorder(),
-      ),
+      decoration: InputDecoration(labelText: label, suffixText: unit),
     );
   }
 }

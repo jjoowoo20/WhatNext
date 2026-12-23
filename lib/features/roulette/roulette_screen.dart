@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/primary_button.dart';
 import 'roulette_items.dart';
 import 'roulette_math.dart';
 import 'roulette_wheel.dart';
@@ -125,12 +126,9 @@ class _RouletteScreenState extends State<RouletteScreen>
                   : '룰렛을 돌려 보세요!',
             ),
             const SizedBox(height: 16),
-            SizedBox(
-              height: 52,
-              child: FilledButton(
-                onPressed: canSpin ? _spin : null,
-                child: Text(winner == null ? '돌리기' : '다시 뽑기'),
-              ),
+            PrimaryButton(
+              onPressed: canSpin ? _spin : null,
+              label: winner == null ? '돌리기' : '다시 뽑기',
             ),
             if (winner != null) ...[
               const SizedBox(height: 8),
@@ -151,7 +149,6 @@ class _RouletteScreenState extends State<RouletteScreen>
                 hintText: '예: 떡볶이 먹기',
                 counterText: '',
                 errorText: _inputError,
-                border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
                   tooltip: '추가',
                   onPressed: spinning ? null : _add,

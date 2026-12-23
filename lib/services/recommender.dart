@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../models/activity.dart';
 import '../models/situation.dart';
+import 'taste_profile.dart';
 
 class Recommendation {
   const Recommendation({
@@ -20,13 +21,21 @@ class Recommendation {
 /// 조건에 맞지 않는 활동을 먼저 제외하고, 남은 활동을 점수순으로 정렬한다.
 ///
 /// 전체 배점은 시간 25, 기분 20, 취향 20, 예산 15, 위치 10, 날씨 10이다.
-/// 취향, 위치, 날씨는 아직 데이터가 없어 빼고, 나머지를 100점으로 환산한다.
+/// 위치와 날씨는 아직 데이터가 없고 취향은 기록이 쌓여야 알 수 있다.
+/// 없는 항목은 빼고 나머지를 100점으로 환산한다.
 class Recommender {
-  const Recommender();
+  const Recommender({this.taste});
+
+  /// 아직 취향을 알 수 없으면 null.
+  final TasteProfile? taste;
 
   static const _timeWeight = 25;
   static const _moodWeight = 20;
+  static const _tasteWeight = 20;
   static const _budgetWeight = 15;
+
+  /// 이보다 취향에 맞으면 추천 이유로 보여준다.
+  static const _tasteReasonFit = 0.65;
 
   /// "3시간 이상"을 골랐을 때 시간 점수의 기준.
   static const _longMinutes = 180;
@@ -72,17 +81,24 @@ class Recommender {
     // 예산에 여유가 남을수록 높다.
     final budgetFit = 1 - 0.5 * budgetUse;
     final moodFit = moodMatches ? 1.0 : 0.0;
+    final tasteFit = taste?.fit(a);
 
     final earned =
         _timeWeight * timeFit +
         _budgetWeight * budgetFit +
-        _moodWeight * moodFit;
-    const total = _timeWeight + _budgetWeight + _moodWeight;
+        _moodWeight * moodFit +
+        _tasteWeight * (tasteFit ?? 0);
+    final total =
+        _timeWeight +
+        _budgetWeight +
+        _moodWeight +
+        (tasteFit == null ? 0 : _tasteWeight);
 
     return Recommendation(
       activity: a,
       score: (earned / total * 100).round(),
       reasons: [
+        if (tasteFit != null && tasteFit >= _tasteReasonFit) '취향 저격',
         if (moodMatches) '기분에 맞음',
         if (timeUse >= 0.75) '시간 딱 맞음',
         if (a.estimatedCost == 0)

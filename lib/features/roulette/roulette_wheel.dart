@@ -22,18 +22,35 @@ class RouletteWheel extends StatelessWidget {
             top: 16,
             left: 8,
             right: 8,
-            child: AnimatedBuilder(
-              animation: rotation,
-              builder: (_, child) =>
-                  Transform.rotate(angle: rotation.value, child: child),
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  painter: _WheelPainter(
-                    names: names,
-                    emptyColor: colors.surfaceContainerHighest,
-                    lineColor: colors.surface,
-                    textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      color: const Color(0xFF2B1D19),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: colors.surfaceContainerHigh,
+                  width: 10,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.primary.withValues(alpha: 0.25),
+                    blurRadius: 32,
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: AnimatedBuilder(
+                  animation: rotation,
+                  builder: (_, child) =>
+                      Transform.rotate(angle: rotation.value, child: child),
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: _WheelPainter(
+                        names: names,
+                        emptyColor: colors.surfaceContainerHighest,
+                        lineColor: colors.surface,
+                        textStyle: Theme.of(context).textTheme.labelLarge!
+                            .copyWith(color: const Color(0xFF2B1D19)),
+                      ),
                     ),
                   ),
                 ),

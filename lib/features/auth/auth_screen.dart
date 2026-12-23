@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/api_client.dart';
+import '../../widgets/primary_button.dart';
 import 'auth_controller.dart';
 
 /// 로그인과 회원가입을 한 화면에서 전환한다. 성공하면 스스로 닫힌다.
@@ -103,10 +104,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(
-                      labelText: '이메일',
-                      border: OutlineInputBorder(),
-                    ),
+                    decoration: const InputDecoration(labelText: '이메일'),
                   ),
                   if (_isSignUp) ...[
                     const SizedBox(height: 16),
@@ -120,7 +118,6 @@ class _AuthScreenState extends State<AuthScreen> {
                       decoration: const InputDecoration(
                         labelText: '닉네임',
                         counterText: '',
-                        border: OutlineInputBorder(),
                       ),
                     ),
                   ],
@@ -140,7 +137,6 @@ class _AuthScreenState extends State<AuthScreen> {
                     decoration: InputDecoration(
                       labelText: '비밀번호',
                       helperText: _isSignUp ? '8자 이상' : null,
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                   if (error != null) ...[
@@ -156,12 +152,9 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                   ],
                   const SizedBox(height: 24),
-                  SizedBox(
-                    height: 52,
-                    child: FilledButton(
-                      onPressed: _submitting ? null : _submit,
-                      child: Text(_submitting ? '잠시만요…' : '$title하기'),
-                    ),
+                  PrimaryButton(
+                    onPressed: _submitting ? null : _submit,
+                    label: _submitting ? '잠시만요…' : '$title하기',
                   ),
                   const SizedBox(height: 8),
                   TextButton(

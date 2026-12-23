@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/formatters.dart';
 import '../../data/activity_repository.dart';
 import '../../models/activity.dart';
 import '../../widgets/action_message.dart';
-import 'favorite_button.dart';
+import '../activities/activity_card.dart';
 import 'favorites_controller.dart';
 
 class FavoritesScreen extends StatefulWidget {
@@ -12,10 +11,12 @@ class FavoritesScreen extends StatefulWidget {
     super.key,
     required this.favorites,
     required this.activityRepository,
+    required this.onRecord,
   });
 
   final FavoritesController favorites;
   final ActivityRepository activityRepository;
+  final ValueChanged<String> onRecord;
 
   @override
   State<FavoritesScreen> createState() => _FavoritesScreenState();
@@ -64,23 +65,19 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ),
               );
             }
-            return ListView.builder(
-              itemCount: items.length,
-              itemBuilder: (context, i) {
-                final activity = items[i];
-                return ListTile(
-                  key: ValueKey(activity.id),
-                  title: Text(activity.name),
-                  subtitle: Text(
-                    '${formatEstimatedCost(activity.estimatedCost)} · '
-                    '${formatEstimatedDuration(activity.durationMinutes)}',
-                  ),
-                  trailing: FavoriteButton(
-                    favorites: favorites,
-                    activityId: activity.id,
-                  ),
-                );
-              },
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: ActivityGrid(
+                cards: [
+                  for (final activity in items)
+                    ActivityCard(
+                      key: ValueKey(activity.id),
+                      activity: activity,
+                      favorites: favorites,
+                      onRecord: widget.onRecord,
+                    ),
+                ],
+              ),
             );
           },
         ),

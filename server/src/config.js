@@ -12,7 +12,7 @@ export function loadConfig() {
   const dbHost = process.env.DB_HOST ?? 'localhost';
   return {
     host: process.env.HOST ?? '127.0.0.1',
-    port: Number(process.env.PORT ?? 3000),
+    port: Number(process.env.PORT ?? 4100),
     jwtSecret: required('JWT_SECRET'),
     db: {
       host: dbHost,

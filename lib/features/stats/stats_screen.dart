@@ -1,30 +1,57 @@
 import 'package:flutter/material.dart';
 
 import '../../core/formatters.dart';
+import '../../data/activity_repository.dart';
+import '../../models/activity.dart';
+import '../../models/activity_record.dart';
 import '../../services/record_stats.dart';
+import '../../services/taste_profile.dart';
+import '../../widgets/panel.dart';
 import '../auth/auth_controller.dart';
 import '../auth/signed_in_view.dart';
 import '../records/records_controller.dart';
 import '../records/records_view.dart';
 import 'stats_charts.dart';
 
-class StatsScreen extends StatelessWidget {
-  const StatsScreen({super.key, required this.auth, required this.records});
+class StatsScreen extends StatefulWidget {
+  const StatsScreen({
+    super.key,
+    required this.auth,
+    required this.records,
+    required this.activityRepository,
+  });
 
   final AuthController auth;
   final RecordsController records;
+  final ActivityRepository activityRepository;
+
+  @override
+  State<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends State<StatsScreen> {
+  late final Future<List<Activity>> _activities = widget.activityRepository
+      .fetchAll();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('통계')),
       body: SignedInView(
-        auth: auth,
+        auth: widget.auth,
         signedOutText: '로그인하면 활동 통계를 볼 수 있어요.',
         builder: (context, _) => RecordsView(
-          records: records,
-          builder: (context, list) =>
-              _StatsBody(RecordStats.from(list, now: DateTime.now())),
+          records: widget.records,
+          builder: (context, list) => _StatsBody(
+            RecordStats.from(list, now: DateTime.now()),
+            taste: FutureBuilder(
+              future: _activities,
+              builder: (context, snapshot) => _TasteSection(
+                activities: snapshot.data ?? const [],
+                records: list,
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -32,9 +59,10 @@ class StatsScreen extends StatelessWidget {
 }
 
 class _StatsBody extends StatelessWidget {
-  const _StatsBody(this.stats);
+  const _StatsBody(this.stats, {required this.taste});
 
   final RecordStats stats;
+  final Widget taste;
 
   @override
   Widget build(BuildContext context) {
@@ -43,9 +71,14 @@ class _StatsBody extends StatelessWidget {
       children: [
         Row(
           children: [
-            _StatTile(label: '활동 횟수', value: '${stats.count}회'),
+            _StatTile(
+              icon: Icons.flag_rounded,
+              label: '활동 횟수',
+              value: '${stats.count}회',
+            ),
             const SizedBox(width: 12),
             _StatTile(
+              icon: Icons.star_rounded,
               label: '평균 만족도',
               value: '${stats.averageRating.toStringAsFixed(1)}점',
             ),
@@ -54,11 +87,21 @@ class _StatsBody extends StatelessWidget {
         const SizedBox(height: 12),
         Row(
           children: [
-            _StatTile(label: '즐긴 시간', value: formatMinutes(stats.totalMinutes)),
+            _StatTile(
+              icon: Icons.schedule_rounded,
+              label: '즐긴 시간',
+              value: formatMinutes(stats.totalMinutes),
+            ),
             const SizedBox(width: 12),
-            _StatTile(label: '총 지출', value: formatAmount(stats.totalCost)),
+            _StatTile(
+              icon: Icons.payments_rounded,
+              label: '총 지출',
+              value: formatAmount(stats.totalCost),
+            ),
           ],
         ),
+        const SizedBox(height: 12),
+        taste,
         const SizedBox(height: 12),
         _Section(
           title: '월별 활동 횟수',
@@ -109,9 +152,65 @@ class _StatsBody extends StatelessWidget {
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value});
+class _TasteSection extends StatelessWidget {
+  const _TasteSection({required this.activities, required this.records});
 
+  final List<Activity> activities;
+  final List<ActivityRecord> records;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final traits = TasteTrait.from(activities: activities, records: records);
+    return _Section(
+      title: '나의 취향',
+      child: traits.isEmpty
+          ? const Text(
+              '앱에 있는 활동을 ${TasteProfile.minSignals}번 이상 기록하면 '
+              '취향을 알려 드려요.',
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: traits.first.label,
+                        style: TextStyle(color: theme.colorScheme.primary),
+                      ),
+                      const TextSpan(text: ' 활동을 가장 좋아해요'),
+                    ],
+                  ),
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: 16),
+                RankedBarChart(
+                  // 별점은 5점 만점이므로 막대도 5점을 기준으로 그린다.
+                  maxValue: 5,
+                  bars: [
+                    for (final t in traits)
+                      ChartBar(
+                        label: '${t.label} 활동',
+                        value: t.averageRating,
+                        valueLabel: '평균 ${t.averageRating.toStringAsFixed(1)}점',
+                      ),
+                  ],
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
   final String label;
   final String value;
 
@@ -119,11 +218,20 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Expanded(
-      child: _Panel(
+      child: Panel(
         child: MergeSemantics(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 20, color: theme.colorScheme.primary),
+              ),
+              const SizedBox(height: 12),
               Text(
                 label,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -152,7 +260,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Panel(
+    return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -161,22 +269,6 @@ class _Section extends StatelessWidget {
           child,
         ],
       ),
-    );
-  }
-}
-
-class _Panel extends StatelessWidget {
-  const _Panel({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      child: Padding(padding: const EdgeInsets.all(16), child: child),
     );
   }
 }
