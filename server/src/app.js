@@ -23,7 +23,7 @@ function allowLocalWeb(req, res, next) {
   next();
 }
 
-export function createApp({ pool, jwtSecret, searchPlaces }) {
+export function createApp({ pool, jwtSecret, searchPlaces, webRoot }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(allowLocalWeb);
@@ -38,6 +38,9 @@ export function createApp({ pool, jwtSecret, searchPlaces }) {
   app.use('/places', placesRouter({ searchPlaces }));
   app.use('/favorites', signedIn, favoritesRouter({ pool }));
   app.use('/records', signedIn, recordsRouter({ pool }));
+
+  // 빌드한 웹앱이 있으면 함께 보여준다. 없으면 아래 404로 넘어간다.
+  if (webRoot) app.use(express.static(webRoot));
 
   app.use(() => {
     throw new HttpError(404, '없는 주소예요.');
