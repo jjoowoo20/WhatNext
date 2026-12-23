@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:whatnext/data/activity_repository.dart';
 import 'package:whatnext/data/api_client.dart';
 import 'package:whatnext/features/auth/auth_controller.dart';
 import 'package:whatnext/features/my/my_screen.dart';
@@ -79,7 +80,12 @@ void main() {
       await auth.restore();
       await tester.pumpWidget(
         MaterialApp(
-          home: MyScreen(auth: auth, records: fakeRecords(auth)),
+          home: MyScreen(
+            auth: auth,
+            records: fakeRecords(auth),
+            favorites: fakeFavorites(auth),
+            activityRepository: const AssetActivityRepository(),
+          ),
         ),
       );
 
@@ -116,7 +122,12 @@ void main() {
       await auth.restore();
       await tester.pumpWidget(
         MaterialApp(
-          home: MyScreen(auth: auth, records: fakeRecords(auth)),
+          home: MyScreen(
+            auth: auth,
+            records: fakeRecords(auth),
+            favorites: fakeFavorites(auth),
+            activityRepository: const AssetActivityRepository(),
+          ),
         ),
       );
 

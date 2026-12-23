@@ -23,3 +23,11 @@ CREATE TABLE IF NOT EXISTS activity_records (
   INDEX idx_user_done_on (user_id, done_on),
   CONSTRAINT fk_records_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id INT UNSIGNED NOT NULL,
+  activity_id VARCHAR(50) NOT NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (user_id, activity_id),
+  CONSTRAINT fk_favorites_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) DEFAULT CHARSET = utf8mb4;

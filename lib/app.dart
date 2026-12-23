@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/app_theme.dart';
 import 'data/activity_repository.dart';
 import 'features/auth/auth_controller.dart';
+import 'features/favorites/favorites_controller.dart';
 import 'features/records/records_controller.dart';
 import 'features/shell/main_shell.dart';
 
@@ -12,11 +13,13 @@ class WhatNextApp extends StatelessWidget {
     super.key,
     required this.auth,
     required this.records,
+    required this.favorites,
     this.activityRepository = const AssetActivityRepository(),
   });
 
   final AuthController auth;
   final RecordsController records;
+  final FavoritesController favorites;
   final ActivityRepository activityRepository;
 
   @override
@@ -32,6 +35,7 @@ class WhatNextApp extends StatelessWidget {
       home: MainShell(
         auth: auth,
         records: records,
+        favorites: favorites,
         activityRepository: activityRepository,
       ),
     );

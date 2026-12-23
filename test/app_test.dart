@@ -31,6 +31,7 @@ Widget _app(ActivityRepository repository) {
   return WhatNextApp(
     auth: auth,
     records: fakeRecords(auth),
+    favorites: fakeFavorites(auth),
     activityRepository: repository,
   );
 }

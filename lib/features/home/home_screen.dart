@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/activity_repository.dart';
 import '../../models/activity.dart';
 import '../../models/situation.dart';
+import '../favorites/favorites_controller.dart';
 import '../result/result_screen.dart';
 import 'choice_section.dart';
 
@@ -42,11 +43,13 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.activityRepository,
+    required this.favorites,
     required this.onSendToRoulette,
     required this.onRecord,
   });
 
   final ActivityRepository activityRepository;
+  final FavoritesController favorites;
   final ValueChanged<List<String>> onSendToRoulette;
   final ValueChanged<String> onRecord;
 
@@ -84,6 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute<void>(
         builder: (_) => ResultScreen(
           activityRepository: widget.activityRepository,
+          favorites: widget.favorites,
           situation: situation,
           onSendToRoulette: widget.onSendToRoulette,
           onRecord: widget.onRecord,

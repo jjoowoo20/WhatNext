@@ -1,6 +1,7 @@
 import express from 'express';
 
 import { authRouter, requireUser } from './auth.js';
+import { favoritesRouter } from './favorites.js';
 import { HttpError } from './http_error.js';
 import { recordsRouter } from './records.js';
 
@@ -33,6 +34,7 @@ export function createApp({ pool, jwtSecret }) {
   app.get('/me', signedIn, (req, res) => {
     res.json({ user: req.user });
   });
+  app.use('/favorites', signedIn, favoritesRouter({ pool }));
   app.use('/records', signedIn, recordsRouter({ pool }));
 
   app.use(() => {

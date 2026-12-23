@@ -84,11 +84,11 @@ class Recommender {
       score: (earned / total * 100).round(),
       reasons: [
         if (moodMatches) '기분에 맞음',
-        if (timeUse >= 0.75) '시간이 딱 맞음',
+        if (timeUse >= 0.75) '시간 딱 맞음',
         if (a.estimatedCost == 0)
-          '돈이 안 듦'
+          '무료'
         else if (budget != null && budgetUse <= 0.5)
-          '예산에 여유',
+          '예산 여유',
       ],
     );
   }

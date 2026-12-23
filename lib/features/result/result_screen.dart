@@ -4,18 +4,22 @@ import '../../core/formatters.dart';
 import '../../data/activity_repository.dart';
 import '../../models/situation.dart';
 import '../../services/recommender.dart';
+import '../favorites/favorite_button.dart';
+import '../favorites/favorites_controller.dart';
 import '../roulette/roulette_items.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({
     super.key,
     required this.activityRepository,
+    required this.favorites,
     required this.situation,
     required this.onSendToRoulette,
     required this.onRecord,
   });
 
   final ActivityRepository activityRepository;
+  final FavoritesController favorites;
   final Situation situation;
 
   /// 추천 활동 이름을 룰렛에 넣고 룰렛 탭으로 이동한다.
@@ -80,6 +84,7 @@ class _ResultScreenState extends State<ResultScreen> {
             itemBuilder: (_, i) => _ResultCard(
               results[i],
               highlighted: i == 0,
+              favorites: widget.favorites,
               onRecord: () => widget.onRecord(results[i].activity.name),
             ),
           );
@@ -112,6 +117,7 @@ class _ResultCard extends StatelessWidget {
   const _ResultCard(
     this.result, {
     required this.highlighted,
+    required this.favorites,
     required this.onRecord,
   });
 
@@ -119,6 +125,7 @@ class _ResultCard extends StatelessWidget {
 
   /// 1위 추천은 색을 다르게 해 눈에 띄게 한다.
   final bool highlighted;
+  final FavoritesController favorites;
   final VoidCallback onRecord;
 
   @override
@@ -136,52 +143,68 @@ class _ResultCard extends StatelessWidget {
           ? colors.primaryContainer
           : colors.surfaceContainerHigh,
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
+        padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
+        child: Column(
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    activity.name,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: foreground,
-                    ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        activity.name,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: foreground,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${formatEstimatedCost(activity.estimatedCost)} · '
+                        '${formatEstimatedDuration(activity.durationMinutes)}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: foreground,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${formatEstimatedCost(activity.estimatedCost)} · '
-                    '${formatEstimatedDuration(activity.durationMinutes)}',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: foreground,
-                    ),
-                  ),
-                  if (result.reasons.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  children: [
                     Text(
-                      result.reasons.join(' · '),
+                      '${result.score}%',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '적합도',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: foreground,
                       ),
                     ),
                   ],
-                ],
-              ),
+                ),
+                const SizedBox(width: 8),
+              ],
             ),
-            const SizedBox(width: 12),
-            Column(
+            Row(
               children: [
-                Text(
-                  '${result.score}%',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: foreground,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    result.reasons.join(' · '),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: foreground,
+                    ),
                   ),
                 ),
-                Text(
-                  '적합도',
-                  style: theme.textTheme.bodySmall?.copyWith(color: foreground),
+                FavoriteButton(
+                  favorites: favorites,
+                  activityId: activity.id,
+                  color: foreground,
                 ),
                 TextButton(
                   onPressed: onRecord,

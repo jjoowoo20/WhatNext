@@ -38,7 +38,7 @@ class ApiClient {
 
   Future<Map<String, dynamic>> put(
     String path, {
-    required Map<String, dynamic> body,
+    Map<String, dynamic>? body,
     String? token,
   }) => _send('PUT', path, body: body, token: token);
 

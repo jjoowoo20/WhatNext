@@ -6,7 +6,7 @@ import '../../data/api_client.dart';
 import '../../models/activity.dart';
 import '../../models/activity_record.dart';
 import '../auth/auth_controller.dart';
-import '../auth/auth_screen.dart';
+import '../auth/ensure_signed_in.dart';
 import 'records_controller.dart';
 import 'star_rating.dart';
 
@@ -69,12 +69,7 @@ class _RecordFormScreenState extends State<RecordFormScreen> {
 
   /// 서버 작업을 하고, 성공하면 [doneMessage]를 보여주며 화면을 닫는다.
   Future<void> _run(Future<void> Function() action, String doneMessage) async {
-    if (widget.auth.status != AuthStatus.signedIn) {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => AuthScreen(auth: widget.auth)),
-      );
-      if (!mounted || widget.auth.status != AuthStatus.signedIn) return;
-    }
+    if (!await ensureSignedIn(context, widget.auth) || !mounted) return;
     setState(() {
       _busy = true;
       _error = null;

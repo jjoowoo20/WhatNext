@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/activity_repository.dart';
 import '../auth/auth_controller.dart';
 import '../explore/explore_screen.dart';
+import '../favorites/favorites_controller.dart';
 import '../home/home_screen.dart';
 import '../my/my_screen.dart';
 import '../records/record_form_screen.dart';
@@ -17,11 +18,13 @@ class MainShell extends StatefulWidget {
     super.key,
     required this.auth,
     required this.records,
+    required this.favorites,
     required this.activityRepository,
   });
 
   final AuthController auth;
   final RecordsController records;
+  final FavoritesController favorites;
   final ActivityRepository activityRepository;
 
   @override
@@ -70,13 +73,19 @@ class _MainShellState extends State<MainShell> {
         children: [
           HomeScreen(
             activityRepository: widget.activityRepository,
+            favorites: widget.favorites,
             onSendToRoulette: _openRoulette,
             onRecord: _recordActivity,
           ),
           const ExploreScreen(),
           RouletteScreen(items: _rouletteItems, onRecord: _recordActivity),
           const StatsScreen(),
-          MyScreen(auth: widget.auth, records: widget.records),
+          MyScreen(
+            auth: widget.auth,
+            records: widget.records,
+            favorites: widget.favorites,
+            activityRepository: widget.activityRepository,
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(

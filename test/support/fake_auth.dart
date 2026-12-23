@@ -3,6 +3,7 @@ import 'package:http/testing.dart';
 import 'package:whatnext/data/api_client.dart';
 import 'package:whatnext/data/token_store.dart';
 import 'package:whatnext/features/auth/auth_controller.dart';
+import 'package:whatnext/features/favorites/favorites_controller.dart';
 import 'package:whatnext/features/records/records_controller.dart';
 
 class MemoryTokenStore implements TokenStore {
@@ -28,6 +29,19 @@ RecordsController fakeRecords(
     baseUrl: 'http://test',
     client: MockClient(
       handler ?? (_) async => http.Response('{"records": []}', 200),
+    ),
+  ),
+  auth: auth,
+);
+
+FavoritesController fakeFavorites(
+  AuthController auth, [
+  MockClientHandler? handler,
+]) => FavoritesController(
+  api: ApiClient(
+    baseUrl: 'http://test',
+    client: MockClient(
+      handler ?? (_) async => http.Response('{"activityIds": []}', 200),
     ),
   ),
   auth: auth,
