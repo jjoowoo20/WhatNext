@@ -13,24 +13,48 @@ flutter run
 
 테스트는 `flutter test`로 실행합니다.
 
+추천과 룰렛은 서버 없이도 동작합니다. 로그인에는 아래 서버가 필요합니다.
+
+실제 폰에서는 PC 주소를 지정해 실행하고, `server/.env`의 `HOST`를 `0.0.0.0`으로 바꿉니다.
+
+```sh
+flutter run --dart-define=API_BASE_URL=http://PC주소:3000
+```
+
+## 서버 실행
+
+Node.js 22 이상과 MySQL 8이 필요합니다.
+
+```sh
+cd server
+npm install
+npm run setup    # .env와 db/setup.local.sql 생성
+mysql -u root -p -e "source db/setup.local.sql"    # 처음 한 번만
+npm run dev
+```
+
+테이블은 서버가 시작할 때 자동으로 만들어집니다. 테스트는 `npm test`로 실행하며, 별도의 `whatnext_test` DB를 씁니다.
+
 ## 폴더 구조
 
 ```
 assets/data/     활동 데이터(JSON)
 lib/
-  core/          테마 등 공통 설정
-  models/        활동, 상황 모델
-  data/          데이터 불러오기
+  core/          테마, 서버 주소 등 공통 설정
+  models/        활동, 상황, 사용자 모델
+  data/          데이터 불러오기, 서버 통신
   services/      추천 로직
-  features/      화면별 코드 (shell, home, result, explore, roulette, stats, my)
+  features/      화면별 코드 (shell, auth, home, result, explore, roulette, stats, my)
   widgets/       공용 위젯
+server/          Node.js 서버와 MySQL 테이블
 ```
 
 ## 개발 계획
 
 - [x] 프로젝트 틀: 하단 탭, 테마, 모델, 활동 데이터
 - [x] 1차: 상황 입력, 조건별 추천, 랜덤 룰렛
-- [ ] 2차: 로그인, 즐겨찾기, 후기와 별점, 활동 기록 (Node.js, MySQL)
+- [x] 2차: 서버, 회원가입, 로그인 (Node.js, MySQL)
+- [ ] 2차: 활동 기록, 후기와 별점, 즐겨찾기
 - [ ] 3차: 주변 장소 검색, 지도, 날씨 연동
 - [ ] 4차: 취향 분석, 통계 그래프, 애니메이션
 

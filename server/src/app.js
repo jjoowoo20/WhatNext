@@ -1,0 +1,50 @@
+import express from 'express';
+
+import { authRouter, requireUser } from './auth.js';
+import { HttpError } from './http_error.js';
+
+// 개발 중 Flutter 웹은 매번 다른 localhost 포트에서 열린다.
+const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+function allowLocalWeb(req, res, next) {
+  const origin = req.get('Origin');
+  res.vary('Origin');
+  if (origin && LOCAL_ORIGIN.test(origin)) {
+    res.set({
+      'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE',
+    });
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+}
+
+export function createApp({ pool, jwtSecret }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(allowLocalWeb);
+  app.use(express.json());
+
+  app.use('/auth', authRouter({ pool, jwtSecret }));
+  app.get('/me', requireUser({ pool, jwtSecret }), (req, res) => {
+    res.json({ user: req.user });
+  });
+
+  app.use(() => {
+    throw new HttpError(404, '없는 주소예요.');
+  });
+
+  app.use((error, _req, res, _next) => {
+    if (error instanceof HttpError) {
+      return res.status(error.status).json({ error: error.message });
+    }
+    if (error.status >= 400 && error.status < 500) {
+      return res.status(error.status).json({ error: '요청 형식이 올바르지 않아요.' });
+    }
+    console.error(error);
+    res.status(500).json({ error: '서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.' });
+  });
+
+  return app;
+}

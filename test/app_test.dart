@@ -4,6 +4,8 @@ import 'package:whatnext/app.dart';
 import 'package:whatnext/data/activity_repository.dart';
 import 'package:whatnext/models/activity.dart';
 
+import 'support/fake_auth.dart';
+
 class _FakeRepository implements ActivityRepository {
   _FakeRepository({this.extra = const []});
 
@@ -26,13 +28,15 @@ class _FakeRepository implements ActivityRepository {
 
 void main() {
   testWidgets('다섯 개 탭을 이동할 수 있다', (tester) async {
-    await tester.pumpWidget(WhatNextApp(activityRepository: _FakeRepository()));
+    await tester.pumpWidget(
+      WhatNextApp(auth: signedOutAuth(), activityRepository: _FakeRepository()),
+    );
 
     const tabs = {
       '탐색': '내 주변 놀거리를 찾는 화면이에요.',
       '룰렛': '항목을 2개 이상 넣어 주세요.',
       '통계': '내 활동 기록을 모아 보는 화면이에요.',
-      '마이': '프로필과 즐겨찾기를 관리하는 화면이에요.',
+      '마이': '로그인하면 활동 기록과 즐겨찾기를 저장할 수 있어요.',
       '홈': '지금 어떤 상황이야?',
     };
     for (final MapEntry(key: label, value: content) in tabs.entries) {
@@ -43,7 +47,9 @@ void main() {
   });
 
   testWidgets('상황을 모두 고르면 추천 결과를 볼 수 있다', (tester) async {
-    await tester.pumpWidget(WhatNextApp(activityRepository: _FakeRepository()));
+    await tester.pumpWidget(
+      WhatNextApp(auth: signedOutAuth(), activityRepository: _FakeRepository()),
+    );
 
     Future<void> choose(String label) async {
       await tester.ensureVisible(find.text(label));
@@ -66,7 +72,9 @@ void main() {
   });
 
   testWidgets('조건에 맞는 활동이 없으면 안내한다', (tester) async {
-    await tester.pumpWidget(WhatNextApp(activityRepository: _FakeRepository()));
+    await tester.pumpWidget(
+      WhatNextApp(auth: signedOutAuth(), activityRepository: _FakeRepository()),
+    );
 
     for (final label in ['30분', '무료', '가족', '심심함']) {
       await tester.ensureVisible(find.text(label));
@@ -83,6 +91,7 @@ void main() {
   testWidgets('추천 활동을 룰렛에 넣고 돌릴 수 있다', (tester) async {
     await tester.pumpWidget(
       WhatNextApp(
+        auth: signedOutAuth(),
         activityRepository: _FakeRepository(
           extra: const [
             Activity(

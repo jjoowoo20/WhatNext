@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/activity_repository.dart';
+import '../auth/auth_controller.dart';
 import '../explore/explore_screen.dart';
 import '../home/home_screen.dart';
 import '../my/my_screen.dart';
@@ -10,8 +11,13 @@ import '../stats/stats_screen.dart';
 
 /// 하단 네비게이션 바와 다섯 개 탭을 담는 최상위 화면.
 class MainShell extends StatefulWidget {
-  const MainShell({super.key, required this.activityRepository});
+  const MainShell({
+    super.key,
+    required this.auth,
+    required this.activityRepository,
+  });
 
+  final AuthController auth;
   final ActivityRepository activityRepository;
 
   @override
@@ -49,7 +55,7 @@ class _MainShellState extends State<MainShell> {
           const ExploreScreen(),
           RouletteScreen(items: _rouletteItems),
           const StatsScreen(),
-          const MyScreen(),
+          MyScreen(auth: widget.auth),
         ],
       ),
       bottomNavigationBar: NavigationBar(
