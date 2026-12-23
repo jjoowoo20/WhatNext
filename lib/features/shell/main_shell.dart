@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../data/activity_repository.dart';
+import '../../data/location_source.dart';
+import '../../data/place_source.dart';
+import '../../models/activity.dart';
 import '../auth/auth_controller.dart';
 import '../explore/explore_screen.dart';
 import '../favorites/favorites_controller.dart';
 import '../home/home_screen.dart';
 import '../my/my_screen.dart';
+import '../places/places_screen.dart';
 import '../records/record_form_screen.dart';
 import '../records/records_controller.dart';
 import '../roulette/roulette_items.dart';
@@ -21,6 +25,8 @@ class MainShell extends StatefulWidget {
     required this.records,
     required this.favorites,
     required this.weather,
+    required this.places,
+    required this.location,
     required this.activityRepository,
   });
 
@@ -28,6 +34,8 @@ class MainShell extends StatefulWidget {
   final RecordsController records;
   final FavoritesController favorites;
   final WeatherController weather;
+  final PlaceSource places;
+  final LocationSource location;
   final ActivityRepository activityRepository;
 
   @override
@@ -39,6 +47,23 @@ class _MainShellState extends State<MainShell> {
 
   final _rouletteItems = RouletteItems();
   int _index = 0;
+
+  /// 룰렛은 이름만 알고 있어 활동을 되찾는 데 쓴다. 불러오기 전에는 비어 있다.
+  Map<String, Activity> _activitiesByName = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadActivities();
+  }
+
+  Future<void> _loadActivities() async {
+    final activities = await widget.activityRepository.fetchAll();
+    if (!mounted) return;
+    setState(() {
+      _activitiesByName = {for (final a in activities) a.name: a};
+    });
+  }
 
   @override
   void dispose() {
@@ -52,19 +77,37 @@ class _MainShellState extends State<MainShell> {
   }
 
   /// 추천과 룰렛의 "해봤어요". 앱에 있는 활동이면 예상 시간과 비용을 채워 준다.
-  Future<void> _recordActivity(String name) async {
-    final activities = await widget.activityRepository.fetchAll();
-    if (!mounted) return;
-    await Navigator.of(context).push(
+  void _recordActivity(String name) {
+    Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => RecordFormScreen.create(
           auth: widget.auth,
           records: widget.records,
           activityName: name,
-          activity: activities.where((a) => a.name == name).firstOrNull,
+          activity: _activitiesByName[name],
         ),
       ),
     );
+  }
+
+  void _findPlaces(Activity activity) {
+    final keyword = activity.placeKeyword;
+    if (keyword == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PlacesScreen(
+          activity: activity,
+          keyword: keyword,
+          places: widget.places,
+          location: widget.location,
+        ),
+      ),
+    );
+  }
+
+  VoidCallback? _placesActionFor(String name) {
+    final activity = _activitiesByName[name];
+    return activity?.placeKeyword == null ? null : () => _findPlaces(activity!);
   }
 
   @override
@@ -81,13 +124,19 @@ class _MainShellState extends State<MainShell> {
             weather: widget.weather,
             onSendToRoulette: _openRoulette,
             onRecord: _recordActivity,
+            onFindPlaces: _findPlaces,
           ),
           ExploreScreen(
             activityRepository: widget.activityRepository,
             favorites: widget.favorites,
             onRecord: _recordActivity,
+            onFindPlaces: _findPlaces,
           ),
-          RouletteScreen(items: _rouletteItems, onRecord: _recordActivity),
+          RouletteScreen(
+            items: _rouletteItems,
+            onRecord: _recordActivity,
+            placesActionFor: _placesActionFor,
+          ),
           StatsScreen(
             auth: widget.auth,
             records: widget.records,
@@ -99,6 +148,7 @@ class _MainShellState extends State<MainShell> {
             favorites: widget.favorites,
             activityRepository: widget.activityRepository,
             onRecord: _recordActivity,
+            onFindPlaces: _findPlaces,
           ),
         ],
       ),

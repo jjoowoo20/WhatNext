@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/app_theme.dart';
 import 'data/activity_repository.dart';
+import 'data/location_source.dart';
+import 'data/place_source.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/favorites/favorites_controller.dart';
 import 'features/records/records_controller.dart';
@@ -16,6 +18,8 @@ class WhatNextApp extends StatelessWidget {
     required this.records,
     required this.favorites,
     required this.weather,
+    required this.places,
+    required this.location,
     this.activityRepository = const AssetActivityRepository(),
   });
 
@@ -23,6 +27,8 @@ class WhatNextApp extends StatelessWidget {
   final RecordsController records;
   final FavoritesController favorites;
   final WeatherController weather;
+  final PlaceSource places;
+  final LocationSource location;
   final ActivityRepository activityRepository;
 
   @override
@@ -39,6 +45,8 @@ class WhatNextApp extends StatelessWidget {
         records: records,
         favorites: favorites,
         weather: weather,
+        places: places,
+        location: location,
         activityRepository: activityRepository,
       ),
     );

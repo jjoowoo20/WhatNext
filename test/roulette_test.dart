@@ -62,7 +62,11 @@ void main() {
       final items = RouletteItems()..replaceAll(names);
       await tester.pumpWidget(
         MaterialApp(
-          home: RouletteScreen(items: items, onRecord: (_) {}),
+          home: RouletteScreen(
+            items: items,
+            onRecord: (_) {},
+            placesActionFor: (_) => null,
+          ),
         ),
       );
       return items;

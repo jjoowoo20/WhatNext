@@ -95,6 +95,8 @@ void main() {
         records: records,
         favorites: fakeFavorites(auth),
         weather: unknownWeather(),
+        places: FakePlaceSource(),
+        location: FakeLocationSource(),
       ),
     );
     for (final label in ['30분', '무료', '혼자', '피곤함', '추천 받기']) {

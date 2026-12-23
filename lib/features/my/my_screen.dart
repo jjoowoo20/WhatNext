@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/activity_repository.dart';
+import '../../models/activity.dart';
 import '../../widgets/panel.dart';
 import '../auth/auth_controller.dart';
 import '../auth/signed_in_view.dart';
@@ -17,6 +18,7 @@ class MyScreen extends StatelessWidget {
     required this.favorites,
     required this.activityRepository,
     required this.onRecord,
+    required this.onFindPlaces,
   });
 
   final AuthController auth;
@@ -24,6 +26,7 @@ class MyScreen extends StatelessWidget {
   final FavoritesController favorites;
   final ActivityRepository activityRepository;
   final ValueChanged<String> onRecord;
+  final ValueChanged<Activity> onFindPlaces;
 
   void _openRecords(BuildContext context) {
     Navigator.of(context).push(
@@ -40,6 +43,7 @@ class MyScreen extends StatelessWidget {
           favorites: favorites,
           activityRepository: activityRepository,
           onRecord: onRecord,
+          onFindPlaces: onFindPlaces,
         ),
       ),
     );

@@ -3,6 +3,7 @@ import express from 'express';
 import { authRouter, requireUser } from './auth.js';
 import { favoritesRouter } from './favorites.js';
 import { HttpError } from './http_error.js';
+import { placesRouter } from './places.js';
 import { recordsRouter } from './records.js';
 
 // 개발 중 Flutter 웹은 매번 다른 localhost 포트에서 열린다.
@@ -22,7 +23,7 @@ function allowLocalWeb(req, res, next) {
   next();
 }
 
-export function createApp({ pool, jwtSecret }) {
+export function createApp({ pool, jwtSecret, searchPlaces }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(allowLocalWeb);
@@ -34,6 +35,7 @@ export function createApp({ pool, jwtSecret }) {
   app.get('/me', signedIn, (req, res) => {
     res.json({ user: req.user });
   });
+  app.use('/places', placesRouter({ searchPlaces }));
   app.use('/favorites', signedIn, favoritesRouter({ pool }));
   app.use('/records', signedIn, recordsRouter({ pool }));
 

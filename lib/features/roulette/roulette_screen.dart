@@ -12,12 +12,16 @@ class RouletteScreen extends StatefulWidget {
     super.key,
     required this.items,
     required this.onRecord,
+    required this.placesActionFor,
   });
 
   final RouletteItems items;
 
   /// 해본 활동의 이름으로 기록 화면을 연다.
   final ValueChanged<String> onRecord;
+
+  /// 주변 장소를 찾는 동작. 장소가 필요 없거나 직접 넣은 활동이면 null.
+  final VoidCallback? Function(String name) placesActionFor;
 
   @override
   State<RouletteScreen> createState() => _RouletteScreenState();
@@ -101,6 +105,7 @@ class _RouletteScreenState extends State<RouletteScreen>
   Widget build(BuildContext context) {
     final names = widget.items.names;
     final winner = _winner;
+    final findPlaces = winner == null ? null : widget.placesActionFor(winner);
     final spinning = _controller.isAnimating;
     final canSpin = names.length >= RouletteItems.minCount && !spinning;
     return Scaffold(
@@ -132,9 +137,20 @@ class _RouletteScreenState extends State<RouletteScreen>
             ),
             if (winner != null) ...[
               const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => widget.onRecord(winner),
-                child: const Text('해봤어요'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (findPlaces != null)
+                    TextButton.icon(
+                      onPressed: findPlaces,
+                      icon: const Icon(Icons.place_outlined),
+                      label: const Text('주변에서 찾기'),
+                    ),
+                  TextButton(
+                    onPressed: () => widget.onRecord(winner),
+                    child: const Text('해봤어요'),
+                  ),
+                ],
               ),
             ],
             const SizedBox(height: 24),

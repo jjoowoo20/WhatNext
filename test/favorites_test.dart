@@ -51,6 +51,8 @@ void main() {
         records: fakeRecords(auth),
         favorites: fakeFavorites(auth, handle),
         weather: unknownWeather(),
+        places: FakePlaceSource(),
+        location: FakeLocationSource(),
       ),
     );
 

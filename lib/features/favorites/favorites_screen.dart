@@ -12,11 +12,13 @@ class FavoritesScreen extends StatefulWidget {
     required this.favorites,
     required this.activityRepository,
     required this.onRecord,
+    required this.onFindPlaces,
   });
 
   final FavoritesController favorites;
   final ActivityRepository activityRepository;
   final ValueChanged<String> onRecord;
+  final ValueChanged<Activity> onFindPlaces;
 
   @override
   State<FavoritesScreen> createState() => _FavoritesScreenState();
@@ -75,6 +77,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       activity: activity,
                       favorites: favorites,
                       onRecord: widget.onRecord,
+                      onFindPlaces: widget.onFindPlaces,
                     ),
                 ],
               ),

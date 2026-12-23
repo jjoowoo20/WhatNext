@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/formatters.dart';
 import '../../data/activity_repository.dart';
+import '../../models/activity.dart';
 import '../../models/situation.dart';
 import '../../models/weather.dart';
 import '../../services/recommender.dart';
@@ -25,6 +26,7 @@ class ResultScreen extends StatefulWidget {
     required this.situation,
     required this.onSendToRoulette,
     required this.onRecord,
+    required this.onFindPlaces,
   });
 
   final ActivityRepository activityRepository;
@@ -38,6 +40,7 @@ class ResultScreen extends StatefulWidget {
 
   /// 해본 활동의 이름으로 기록 화면을 연다.
   final ValueChanged<String> onRecord;
+  final ValueChanged<Activity> onFindPlaces;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -107,6 +110,7 @@ class _ResultScreenState extends State<ResultScreen> {
                         results.first,
                         favorites: widget.favorites,
                         onRecord: widget.onRecord,
+                        onFindPlaces: widget.onFindPlaces,
                       ),
                       const SizedBox(height: 20),
                       ActivityGrid(
@@ -116,6 +120,7 @@ class _ResultScreenState extends State<ResultScreen> {
                               activity: r.activity,
                               favorites: widget.favorites,
                               onRecord: widget.onRecord,
+                              onFindPlaces: widget.onFindPlaces,
                               recommendation: r,
                             ),
                         ],
@@ -148,11 +153,13 @@ class _BestCard extends StatelessWidget {
     this.result, {
     required this.favorites,
     required this.onRecord,
+    required this.onFindPlaces,
   });
 
   final Recommendation result;
   final FavoritesController favorites;
   final ValueChanged<String> onRecord;
+  final ValueChanged<Activity> onFindPlaces;
 
   @override
   Widget build(BuildContext context) {
@@ -201,6 +208,8 @@ class _BestCard extends StatelessWidget {
             children: [
               MatchScore(result.score),
               const Spacer(),
+              if (activity.placeKeyword != null)
+                FindPlacesButton(onPressed: () => onFindPlaces(activity)),
               FavoriteButton(favorites: favorites, activityId: activity.id),
               TextButton(
                 onPressed: () => onRecord(activity.name),

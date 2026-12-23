@@ -12,6 +12,8 @@ void main() {
     expect(formatMinutes(150), '2시간 30분');
     expect(formatEstimatedDuration(30), '약 30분');
     expect(formatEstimatedDuration(60), '약 1시간');
+    expect(formatDistance(350), '350m');
+    expect(formatDistance(1240), '1.2km');
     expect(formatDate(DateTime(2026, 12, 3)), '2026. 12. 3.');
   });
 }

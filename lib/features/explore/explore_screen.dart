@@ -31,11 +31,13 @@ class ExploreScreen extends StatefulWidget {
     required this.activityRepository,
     required this.favorites,
     required this.onRecord,
+    required this.onFindPlaces,
   });
 
   final ActivityRepository activityRepository;
   final FavoritesController favorites;
   final ValueChanged<String> onRecord;
+  final ValueChanged<Activity> onFindPlaces;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -102,6 +104,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           activity: a,
                           favorites: widget.favorites,
                           onRecord: widget.onRecord,
+                          onFindPlaces: widget.onFindPlaces,
                         ),
                     ],
                   ),

@@ -127,6 +127,7 @@ void main() {
           activityRepository: const AssetActivityRepository(),
           favorites: fakeFavorites(auth),
           onRecord: recorded.add,
+          onFindPlaces: (_) {},
         ),
       ),
     );

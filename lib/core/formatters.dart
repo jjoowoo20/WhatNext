@@ -20,4 +20,7 @@ String formatEstimatedCost(int won) =>
 
 String formatEstimatedDuration(int minutes) => '약 ${formatMinutes(minutes)}';
 
+String formatDistance(int meters) =>
+    meters < 1000 ? '${meters}m' : '${(meters / 1000).toStringAsFixed(1)}km';
+
 String formatDate(DateTime date) => '${date.year}. ${date.month}. ${date.day}.';

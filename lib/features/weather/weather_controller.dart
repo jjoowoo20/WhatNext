@@ -15,14 +15,13 @@ class WeatherController extends ChangeNotifier {
        _location = location,
        _now = now;
 
-  static const _seoul = (latitude: 37.57, longitude: 126.98);
   static const _maxAge = Duration(minutes: 30);
 
   final WeatherSource _weather;
   final LocationSource _location;
   final DateTime Function() _now;
 
-  Coordinates _at = _seoul;
+  Coordinates _at = seoulCityHall;
   DateTime? _updatedAt;
   int _latestRequest = 0;
 

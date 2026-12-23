@@ -2,12 +2,14 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:whatnext/data/api_client.dart';
 import 'package:whatnext/data/location_source.dart';
+import 'package:whatnext/data/place_source.dart';
 import 'package:whatnext/data/token_store.dart';
 import 'package:whatnext/data/weather_source.dart';
 import 'package:whatnext/features/auth/auth_controller.dart';
 import 'package:whatnext/features/favorites/favorites_controller.dart';
 import 'package:whatnext/features/records/records_controller.dart';
 import 'package:whatnext/features/weather/weather_controller.dart';
+import 'package:whatnext/models/place.dart';
 import 'package:whatnext/models/weather.dart';
 
 class MemoryTokenStore implements TokenStore {
@@ -46,11 +48,21 @@ class FakeLocationSource implements LocationSource {
   Future<bool> isAllowed() async => allowed;
 
   @override
-  Future<Coordinates> current() async {
+  Future<Coordinates> current({bool precise = false}) async {
     final error = this.error;
     if (error != null) throw error;
     return here;
   }
+}
+
+class FakePlaceSource implements PlaceSource {
+  FakePlaceSource([this.onSearch]);
+
+  final Future<List<Place>> Function(String query, Coordinates near)? onSearch;
+
+  @override
+  Future<List<Place>> search(String query, Coordinates near) async =>
+      await onSearch?.call(query, near) ?? const [];
 }
 
 /// 날씨를 모르는 상태. [WeatherController.start]를 부르기 전과 같다.

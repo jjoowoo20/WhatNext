@@ -4,6 +4,9 @@ import 'package:geolocator/geolocator.dart';
 
 typedef Coordinates = ({double latitude, double longitude});
 
+/// 위치를 모를 때 쓰는 기준점.
+const Coordinates seoulCityHall = (latitude: 37.5663, longitude: 126.9779);
+
 /// 사용자에게 보여줄 메시지를 담은 위치 오류.
 class LocationException implements Exception {
   const LocationException(this.message);
@@ -16,7 +19,9 @@ abstract interface class LocationSource {
   Future<bool> isAllowed();
 
   /// 필요하면 권한을 묻고 현재 위치를 알아낸다. 실패하면 [LocationException]을 던진다.
-  Future<Coordinates> current();
+  ///
+  /// 거리를 재야 하면 [precise]로 정확한 위치를 요청한다.
+  Future<Coordinates> current({bool precise = false});
 }
 
 class DeviceLocationSource implements LocationSource {
@@ -36,7 +41,7 @@ class DeviceLocationSource implements LocationSource {
   }
 
   @override
-  Future<Coordinates> current() async {
+  Future<Coordinates> current({bool precise = false}) async {
     try {
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
@@ -46,9 +51,9 @@ class DeviceLocationSource implements LocationSource {
         throw const LocationException('위치 권한이 꺼져 있어요. 설정에서 허용해 주세요.');
       }
       final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 15),
+        locationSettings: LocationSettings(
+          accuracy: precise ? LocationAccuracy.high : LocationAccuracy.low,
+          timeLimit: const Duration(seconds: 15),
         ),
       );
       return (latitude: position.latitude, longitude: position.longitude);

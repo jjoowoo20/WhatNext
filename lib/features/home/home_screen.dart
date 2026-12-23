@@ -52,6 +52,7 @@ class HomeScreen extends StatefulWidget {
     required this.weather,
     required this.onSendToRoulette,
     required this.onRecord,
+    required this.onFindPlaces,
   });
 
   final ActivityRepository activityRepository;
@@ -60,6 +61,7 @@ class HomeScreen extends StatefulWidget {
   final WeatherController weather;
   final ValueChanged<List<String>> onSendToRoulette;
   final ValueChanged<String> onRecord;
+  final ValueChanged<Activity> onFindPlaces;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -101,6 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
           situation: situation,
           onSendToRoulette: widget.onSendToRoulette,
           onRecord: widget.onRecord,
+          onFindPlaces: widget.onFindPlaces,
         ),
       ),
     );

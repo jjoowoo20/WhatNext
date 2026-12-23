@@ -14,6 +14,8 @@ export function loadConfig() {
     host: process.env.HOST ?? '127.0.0.1',
     port: Number(process.env.PORT ?? 4100),
     jwtSecret: required('JWT_SECRET'),
+    // 없어도 장소 검색 외의 기능은 쓸 수 있다.
+    kakaoRestApiKey: process.env.KAKAO_REST_API_KEY ?? '',
     db: {
       host: dbHost,
       port: Number(process.env.DB_PORT ?? 3306),

@@ -33,6 +33,8 @@ mysql -u root -p -e "source db/setup.local.sql"    # 처음 한 번만
 npm run dev
 ```
 
+주변 장소를 찾으려면 [카카오 개발자 사이트](https://developers.kakao.com)에서 받은 REST API 키를 `server/.env`의 `KAKAO_REST_API_KEY`에 넣고 서버를 다시 켭니다. 지도는 키 없이 OpenStreetMap으로 표시합니다.
+
 테이블은 서버가 시작할 때 자동으로 만들어집니다. 테스트는 `npm test`로 실행하며, 별도의 `whatnext_test` DB를 씁니다.
 
 ## 폴더 구조
@@ -44,7 +46,7 @@ lib/
   models/        활동, 상황, 사용자 모델
   data/          데이터 불러오기, 서버 통신
   services/      추천 점수, 통계 계산
-  features/      화면별 코드 (shell, auth, home, weather, activities, result, records, favorites, explore, roulette, stats, my)
+  features/      화면별 코드 (shell, auth, home, weather, places, activities, result, records, favorites, explore, roulette, stats, my)
   widgets/       공용 위젯
 server/          Node.js 서버와 MySQL 테이블
 ```
@@ -57,7 +59,7 @@ server/          Node.js 서버와 MySQL 테이블
 - [x] 2차: 활동 기록, 후기와 별점, 즐겨찾기
 - [ ] 2차: 사진 등록
 - [x] 3차: 날씨 연동
-- [ ] 3차: 주변 장소 검색, 지도
+- [x] 3차: 주변 장소 검색, 지도
 - [x] 4차: 통계 그래프
 - [x] 4차: 취향 분석
 - [ ] 4차: 애니메이션 다듬기
@@ -74,4 +76,4 @@ server/          Node.js 서버와 MySQL 테이블
 
 날씨는 [Open-Meteo](https://open-meteo.com)(CC BY 4.0, 비상업적 이용 무료)에서 가져옵니다. 비나 눈이 오거나 5도 미만, 30도 이상이면 실내 활동, 맑으면 야외 활동의 점수가 올라갑니다.
 
-위치는 아직 데이터가 없어 점수에서 빼고, 취향이나 날씨를 모를 때도 나머지를 100점으로 환산합니다.
+위치 점수는 아직 계산하지 않습니다. 취향이나 날씨를 모를 때도 그 항목을 빼고 나머지를 100점으로 환산합니다.

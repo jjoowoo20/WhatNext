@@ -16,12 +16,14 @@ class ActivityCard extends StatelessWidget {
     required this.activity,
     required this.favorites,
     required this.onRecord,
+    required this.onFindPlaces,
     this.recommendation,
   });
 
   final Activity activity;
   final FavoritesController favorites;
   final ValueChanged<String> onRecord;
+  final ValueChanged<Activity> onFindPlaces;
 
   /// 있으면 적합도와 추천 이유를 함께 보여준다.
   final Recommendation? recommendation;
@@ -95,12 +97,34 @@ class ActivityCard extends StatelessWidget {
           alignment: Alignment.topCenter,
           child: ActivityEmblem(activityId: activity.id, size: _emblemSize),
         ),
+        if (activity.placeKeyword != null)
+          Positioned(
+            top: _overhang,
+            left: 0,
+            child: FindPlacesButton(onPressed: () => onFindPlaces(activity)),
+          ),
         Positioned(
           top: _overhang,
           right: 0,
           child: FavoriteButton(favorites: favorites, activityId: activity.id),
         ),
       ],
+    );
+  }
+}
+
+class FindPlacesButton extends StatelessWidget {
+  const FindPlacesButton({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: '주변에서 찾기',
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      onPressed: onPressed,
+      icon: const Icon(Icons.place_outlined),
     );
   }
 }
