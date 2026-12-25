@@ -25,7 +25,7 @@ test('가입하고 로그인해 내 정보를 볼 수 있다', async () => {
     assert.equal(me.status, 200);
     assert.equal(me.body.user.email, account.email);
     assert.equal(me.body.user.nickname, account.nickname);
-    assert.deepEqual(Object.keys(me.body.user).sort(), ['email', 'id', 'nickname']);
+    assert.deepEqual(Object.keys(me.body.user).sort(), ['email', 'id', 'isDemo', 'nickname']);
   }
 });
 
@@ -46,6 +46,7 @@ test('이미 가입된 이메일은 대소문자가 달라도 거절한다', asy
 test('잘못된 가입 정보를 거절한다', async () => {
   const invalid = [
     { email: 'not-an-email' },
+    { email: 'fake@demo.invalid' },
     { email: { a: 1 } },
     { password: 'short' },
     { password: '가'.repeat(25) },

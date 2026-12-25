@@ -3,6 +3,7 @@ import { rateLimit } from 'express-rate-limit';
 
 import { accountRouter } from './account.js';
 import { authRouter, requireUser } from './auth.js';
+import { demoRouter } from './demo.js';
 import { favoritesRouter } from './favorites.js';
 import { HttpError } from './http_error.js';
 import { placesRouter } from './places.js';
@@ -46,6 +47,7 @@ export function createApp({
   webRoot,
   trustProxy = 0,
   authLimit = 200,
+  demoLimit = 30,
   version = null,
 }) {
   const app = express();
@@ -59,6 +61,7 @@ export function createApp({
     res.json({ ok: true, version });
   });
 
+  app.use('/auth/demo', limit(15, demoLimit), demoRouter({ pool, jwtSecret, photoStore }));
   app.use('/auth', limit(15, authLimit), authRouter({ pool, jwtSecret }));
 
   const signedIn = requireUser({ pool, jwtSecret });

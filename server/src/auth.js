@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 
+import { isDemoEmail } from './demo_email.js';
 import { HttpError } from './http_error.js';
 
 const BCRYPT_ROUNDS = 10;
@@ -20,8 +21,13 @@ export function readString(body, key) {
 
 const readEmail = (body) => readString(body, 'email').trim().toLowerCase();
 
-function toUser(row) {
-  return { id: row.id, email: row.email, nickname: row.nickname };
+export function toUser(row) {
+  return {
+    id: row.id,
+    email: row.email,
+    nickname: row.nickname,
+    isDemo: isDemoEmail(row.email),
+  };
 }
 
 /** 규칙에 맞는 비밀번호인지 확인하고 저장할 해시를 만든다. */
@@ -41,10 +47,10 @@ function passwordStamp(passwordHash) {
   return createHash('sha256').update(passwordHash).digest('hex').slice(0, 16);
 }
 
-export function createToken({ userId, passwordHash }, secret) {
+export function createToken({ userId, passwordHash }, secret, expiresIn = TOKEN_LIFETIME) {
   return jwt.sign({ stamp: passwordStamp(passwordHash) }, secret, {
     subject: String(userId),
-    expiresIn: TOKEN_LIFETIME,
+    expiresIn,
     algorithm: ALGORITHM,
   });
 }
@@ -79,7 +85,7 @@ export function authRouter({ pool, jwtSecret }) {
     const email = readEmail(req.body);
     const nickname = readString(req.body, 'nickname').trim();
 
-    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || isDemoEmail(email)) {
       throw new HttpError(400, '이메일 형식을 확인해 주세요.');
     }
     if (nickname.length < 1 || nickname.length > 20) {

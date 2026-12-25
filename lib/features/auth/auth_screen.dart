@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/api_client.dart';
 import '../../widgets/primary_button.dart';
 import 'auth_controller.dart';
+import 'demo_button.dart';
 import 'password_rules.dart';
 
 /// 로그인과 회원가입을 한 화면에서 전환한다. 성공하면 스스로 닫힌다.
@@ -156,6 +157,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   TextButton(
                     onPressed: _submitting ? null : _toggleMode,
                     child: Text(_isSignUp ? '이미 계정이 있어요' : '처음이에요. 가입할래요'),
+                  ),
+                  DemoButton(
+                    auth: widget.auth,
+                    onStarted: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),

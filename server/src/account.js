@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 
 import { createToken, hashNewPassword, readString } from './auth.js';
+import { deleteUser } from './delete_user.js';
 import { HttpError } from './http_error.js';
 
 /** 로그인한 사용자가 자기 계정을 관리한다. requireUser 뒤에 연결한다. */
@@ -44,46 +45,9 @@ export function accountRouter({ pool, jwtSecret, photoStore, limitAttempts }) {
     const userId = req.user.id;
     await checkPassword(userId, readString(req.body, 'password'));
 
-    const photos = await deleteUser(userId);
-    for (const name of photos) {
-      try {
-        await photoStore.remove(name);
-      } catch (error) {
-        // 계정은 이미 지워졌으므로 나머지 사진도 계속 지운다.
-        console.error('탈퇴한 사용자의 사진을 지우지 못했습니다:', name, error.message);
-      }
-    }
+    await deleteUser({ pool, photoStore }, userId);
     res.sendStatus(204);
   });
-
-  /** 사용자의 모든 데이터를 한꺼번에 지우고, 지워야 할 사진 이름을 돌려준다. */
-  async function deleteUser(userId) {
-    const connection = await pool.getConnection();
-    try {
-      await connection.beginTransaction();
-      const [photos] = await connection.execute(
-        `SELECT p.file_name FROM record_photos p
-          JOIN activity_records r ON r.id = p.record_id WHERE r.user_id = ?`,
-        [userId],
-      );
-      // 외래 키를 지원하지 않는 호환 DB에서도 남지 않게 하나씩 지운다.
-      await connection.execute(
-        `DELETE FROM record_photos
-          WHERE record_id IN (SELECT id FROM activity_records WHERE user_id = ?)`,
-        [userId],
-      );
-      await connection.execute('DELETE FROM activity_records WHERE user_id = ?', [userId]);
-      await connection.execute('DELETE FROM favorites WHERE user_id = ?', [userId]);
-      await connection.execute('DELETE FROM users WHERE id = ?', [userId]);
-      await connection.commit();
-      return photos.map((photo) => photo.file_name);
-    } catch (error) {
-      await connection.rollback();
-      throw error;
-    } finally {
-      connection.release();
-    }
-  }
 
   return router;
 }

@@ -64,6 +64,9 @@ class AuthController extends ChangeNotifier {
     _set(AuthStatus.signedOut);
   }
 
+  /// 기록이 채워진 임시 계정으로 시작한다. 실패하면 [ApiException]을 던진다.
+  Future<void> startDemo() => _authenticate('/auth/demo', const {});
+
   /// 다른 기기의 로그인은 풀리고 이 기기만 이어진다. 실패하면 [ApiException]을 던진다.
   Future<void> changePassword({
     required String currentPassword,

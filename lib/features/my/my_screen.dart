@@ -66,7 +66,7 @@ class MyScreen extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         Text(
-                          user.email,
+                          user.isDemo ? '체험 기록은 하루 뒤 사라져요.' : user.email,
                           style: TextStyle(
                             color: Theme.of(
                               context,
@@ -102,27 +102,36 @@ class MyScreen extends StatelessWidget {
                 ),
               ),
             ),
+            // 체험 계정에는 비밀번호가 없다.
+            if (!user.isDemo) ...[
+              const SizedBox(height: 12),
+              _MenuTile(
+                icon: Icons.lock_outline,
+                label: '비밀번호 변경',
+                onTap: () => _open(context, ChangePasswordScreen(auth: auth)),
+              ),
+            ],
             const SizedBox(height: 12),
             _MenuTile(
-              icon: Icons.lock_outline,
-              label: '비밀번호 변경',
-              onTap: () => _open(context, ChangePasswordScreen(auth: auth)),
+              icon: Icons.logout,
+              label: user.isDemo ? '체험 끝내기' : '로그아웃',
+              onTap: auth.logout,
             ),
-            const SizedBox(height: 12),
-            _MenuTile(icon: Icons.logout, label: '로그아웃', onTap: auth.logout),
-            const SizedBox(height: 12),
-            Center(
-              child: TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(
-                    context,
-                  ).colorScheme.onSurfaceVariant,
+            if (!user.isDemo) ...[
+              const SizedBox(height: 12),
+              Center(
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant,
+                  ),
+                  onPressed: () =>
+                      _open(context, DeleteAccountScreen(auth: auth)),
+                  child: const Text('회원 탈퇴'),
                 ),
-                onPressed: () =>
-                    _open(context, DeleteAccountScreen(auth: auth)),
-                child: const Text('회원 탈퇴'),
               ),
-            ),
+            ],
           ],
         ),
       ),

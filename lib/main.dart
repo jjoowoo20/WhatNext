@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
@@ -25,7 +26,7 @@ void main() {
     ),
     location: location,
   );
-  auth.restore();
+  _signIn(auth);
   weather.start();
   runApp(
     WhatNextApp(
@@ -37,4 +38,16 @@ void main() {
       location: location,
     ),
   );
+}
+
+/// 저장된 로그인을 이어 간다. 주소에 `?demo`가 있으면 가입 없이 바로 체험을 시작한다.
+Future<void> _signIn(AuthController auth) async {
+  await auth.restore();
+  final wantsDemo = kIsWeb && Uri.base.queryParameters.containsKey('demo');
+  if (!wantsDemo || auth.status != AuthStatus.signedOut) return;
+  try {
+    await auth.startDemo();
+  } on ApiException {
+    // 시작하지 못해도 앱은 쓸 수 있고, 둘러보기 버튼으로 다시 시도할 수 있다.
+  }
 }

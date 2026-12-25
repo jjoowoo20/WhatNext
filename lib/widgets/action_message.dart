@@ -7,11 +7,15 @@ class ActionMessage extends StatelessWidget {
     required this.text,
     required this.buttonLabel,
     required this.onPressed,
+    this.footer,
   });
 
   final String text;
   final String buttonLabel;
   final VoidCallback onPressed;
+
+  /// 버튼 아래에 놓을 다른 선택지.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +32,7 @@ class ActionMessage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             FilledButton(onPressed: onPressed, child: Text(buttonLabel)),
+            if (footer != null) ...[const SizedBox(height: 8), footer!],
           ],
         ),
       ),
