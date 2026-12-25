@@ -1,3 +1,11 @@
+## 👉 [WhatNext 바로 써보기](https://whatnext-ani2.onrender.com)
+
+https://whatnext-ani2.onrender.com
+
+설치 없이 폰이나 PC 브라우저에서 바로 열립니다. 한동안 접속이 없었다면 첫 화면이 뜨는 데 1분쯤 걸릴 수 있습니다.
+
+---
+
 # WhatNext — 지금 뭐 하지?
 
 > 고민은 짧게, 즐거움은 길게.
