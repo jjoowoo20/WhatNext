@@ -4,6 +4,8 @@ import '../../data/activity_repository.dart';
 import '../../data/photo_source.dart';
 import '../../models/activity.dart';
 import '../../widgets/panel.dart';
+import '../account/change_password_screen.dart';
+import '../account/delete_account_screen.dart';
 import '../auth/auth_controller.dart';
 import '../auth/signed_in_view.dart';
 import '../favorites/favorites_controller.dart';
@@ -31,26 +33,8 @@ class MyScreen extends StatelessWidget {
   final ValueChanged<String> onRecord;
   final ValueChanged<Activity> onFindPlaces;
 
-  void _openRecords(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            RecordsScreen(auth: auth, records: records, photos: photos),
-      ),
-    );
-  }
-
-  void _openFavorites(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => FavoritesScreen(
-          favorites: favorites,
-          activityRepository: activityRepository,
-          onRecord: onRecord,
-          onFindPlaces: onFindPlaces,
-        ),
-      ),
-    );
+  void _open(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   @override
@@ -99,16 +83,46 @@ class MyScreen extends StatelessWidget {
             _MenuTile(
               icon: Icons.history,
               label: '내 활동 기록',
-              onTap: () => _openRecords(context),
+              onTap: () => _open(
+                context,
+                RecordsScreen(auth: auth, records: records, photos: photos),
+              ),
             ),
             const SizedBox(height: 12),
             _MenuTile(
               icon: Icons.favorite_border,
               label: '즐겨찾기',
-              onTap: () => _openFavorites(context),
+              onTap: () => _open(
+                context,
+                FavoritesScreen(
+                  favorites: favorites,
+                  activityRepository: activityRepository,
+                  onRecord: onRecord,
+                  onFindPlaces: onFindPlaces,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            _MenuTile(
+              icon: Icons.lock_outline,
+              label: '비밀번호 변경',
+              onTap: () => _open(context, ChangePasswordScreen(auth: auth)),
             ),
             const SizedBox(height: 12),
             _MenuTile(icon: Icons.logout, label: '로그아웃', onTap: auth.logout),
+            const SizedBox(height: 12),
+            Center(
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(
+                    context,
+                  ).colorScheme.onSurfaceVariant,
+                ),
+                onPressed: () =>
+                    _open(context, DeleteAccountScreen(auth: auth)),
+                child: const Text('회원 탈퇴'),
+              ),
+            ),
           ],
         ),
       ),

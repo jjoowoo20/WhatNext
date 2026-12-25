@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 
 import jwt from 'jsonwebtoken';
@@ -74,12 +75,15 @@ test('틀린 비밀번호와 없는 이메일은 같은 응답을 준다', async
 test('유효하지 않은 토큰을 거절한다', async () => {
   const { body } = await request('POST', '/auth/signup', { body: account });
   const subject = String(body.user.id);
+  const [[{ password_hash: hash }]] = await server.pool.query('SELECT password_hash FROM users');
+  const stamp = createHash('sha256').update(hash).digest('hex').slice(0, 16);
   const tokens = [
     undefined,
     'garbage',
-    jwt.sign({}, 'other-secret', { subject }),
-    jwt.sign({}, jwtSecret, { subject, expiresIn: -1 }),
-    jwt.sign({}, '', { subject, algorithm: 'none' }),
+    jwt.sign({ stamp }, 'other-secret', { subject }),
+    jwt.sign({ stamp }, jwtSecret, { subject, expiresIn: -1 }),
+    jwt.sign({ stamp }, '', { subject, algorithm: 'none' }),
+    jwt.sign({}, jwtSecret, { subject }),
   ];
   for (const token of tokens) {
     assert.equal((await request('GET', '/me', { token })).status, 401);

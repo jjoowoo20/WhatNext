@@ -1,6 +1,7 @@
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 
+import { accountRouter } from './account.js';
 import { authRouter, requireUser } from './auth.js';
 import { favoritesRouter } from './favorites.js';
 import { HttpError } from './http_error.js';
@@ -61,9 +62,11 @@ export function createApp({
   app.use('/auth', limit(15, authLimit), authRouter({ pool, jwtSecret }));
 
   const signedIn = requireUser({ pool, jwtSecret });
-  app.get('/me', signedIn, (req, res) => {
-    res.json({ user: req.user });
-  });
+  app.use(
+    '/me',
+    signedIn,
+    accountRouter({ pool, jwtSecret, photoStore, limitAttempts: limit(15, authLimit) }),
+  );
   app.use('/places', limit(1, 120), placesRouter({ searchPlaces }));
   app.use('/favorites', signedIn, favoritesRouter({ pool }));
   app.use('/records', signedIn, recordsRouter({ pool, photoStore }));

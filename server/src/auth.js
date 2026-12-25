@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
@@ -11,7 +13,7 @@ const ALGORITHM = 'HS256';
 // 없는 이메일이어도 비밀번호 비교를 수행해, 응답 시간으로 가입 여부를 알 수 없게 한다.
 const dummyHash = bcrypt.hashSync('no-such-user', BCRYPT_ROUNDS);
 
-function readString(body, key) {
+export function readString(body, key) {
   const value = body?.[key];
   return typeof value === 'string' ? value : '';
 }
@@ -22,8 +24,25 @@ function toUser(row) {
   return { id: row.id, email: row.email, nickname: row.nickname };
 }
 
-function createToken(userId, secret) {
-  return jwt.sign({}, secret, {
+/** 규칙에 맞는 비밀번호인지 확인하고 저장할 해시를 만든다. */
+export async function hashNewPassword(password) {
+  if (password.length < 8) {
+    throw new HttpError(400, '비밀번호는 8자 이상이어야 해요.');
+  }
+  // bcrypt는 72바이트 뒤를 무시하므로 그보다 길면 받지 않는다.
+  if (Buffer.byteLength(password) > 72) {
+    throw new HttpError(400, '비밀번호가 너무 길어요.');
+  }
+  return bcrypt.hash(password, BCRYPT_ROUNDS);
+}
+
+/** 비밀번호가 바뀌면 달라지는 값. 토큰에 넣어 두면 예전 토큰을 가려낼 수 있다. */
+function passwordStamp(passwordHash) {
+  return createHash('sha256').update(passwordHash).digest('hex').slice(0, 16);
+}
+
+export function createToken({ userId, passwordHash }, secret) {
+  return jwt.sign({ stamp: passwordStamp(passwordHash) }, secret, {
     subject: String(userId),
     expiresIn: TOKEN_LIFETIME,
     algorithm: ALGORITHM,
@@ -34,17 +53,21 @@ function createToken(userId, secret) {
 export function requireUser({ pool, jwtSecret }) {
   return async (req, _res, next) => {
     const token = req.get('Authorization')?.match(/^Bearer (.+)$/)?.[1];
-    let userId;
+    let claims;
     try {
-      userId = jwt.verify(token ?? '', jwtSecret, { algorithms: [ALGORITHM] }).sub;
+      claims = jwt.verify(token ?? '', jwtSecret, { algorithms: [ALGORITHM] });
     } catch {
       throw new HttpError(401, '다시 로그인해 주세요.');
     }
-    const [rows] = await pool.execute('SELECT id, email, nickname FROM users WHERE id = ?', [
-      userId,
-    ]);
-    if (rows.length === 0) throw new HttpError(401, '다시 로그인해 주세요.');
-    req.user = toUser(rows[0]);
+    const [[row]] = await pool.execute(
+      'SELECT id, email, nickname, password_hash FROM users WHERE id = ?',
+      [claims.sub],
+    );
+    // 비밀번호를 바꾸면 그 전에 발급한 토큰은 모두 쓸 수 없다.
+    if (!row || claims.stamp !== passwordStamp(row.password_hash)) {
+      throw new HttpError(401, '다시 로그인해 주세요.');
+    }
+    req.user = toUser(row);
     next();
   };
 }
@@ -54,29 +77,21 @@ export function authRouter({ pool, jwtSecret }) {
 
   router.post('/signup', async (req, res) => {
     const email = readEmail(req.body);
-    const password = readString(req.body, 'password');
     const nickname = readString(req.body, 'nickname').trim();
 
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       throw new HttpError(400, '이메일 형식을 확인해 주세요.');
     }
-    if (password.length < 8) {
-      throw new HttpError(400, '비밀번호는 8자 이상이어야 해요.');
-    }
-    // bcrypt는 72바이트 뒤를 무시하므로 그보다 길면 받지 않는다.
-    if (Buffer.byteLength(password) > 72) {
-      throw new HttpError(400, '비밀번호가 너무 길어요.');
-    }
     if (nickname.length < 1 || nickname.length > 20) {
       throw new HttpError(400, '닉네임은 1~20자로 입력해 주세요.');
     }
 
-    const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    const passwordHash = await hashNewPassword(readString(req.body, 'password'));
     let id;
     try {
       const [result] = await pool.execute(
         'INSERT INTO users (email, password_hash, nickname) VALUES (?, ?, ?)',
-        [email, hash, nickname],
+        [email, passwordHash, nickname],
       );
       id = result.insertId;
     } catch (error) {
@@ -84,17 +99,16 @@ export function authRouter({ pool, jwtSecret }) {
       throw error;
     }
     res.status(201).json({
-      token: createToken(id, jwtSecret),
+      token: createToken({ userId: id, passwordHash }, jwtSecret),
       user: toUser({ id, email, nickname }),
     });
   });
 
   router.post('/login', async (req, res) => {
-    const [rows] = await pool.execute(
+    const [[row]] = await pool.execute(
       'SELECT id, email, nickname, password_hash FROM users WHERE email = ?',
       [readEmail(req.body)],
     );
-    const row = rows[0];
     const matches = await bcrypt.compare(
       readString(req.body, 'password'),
       row?.password_hash ?? dummyHash,
@@ -102,7 +116,10 @@ export function authRouter({ pool, jwtSecret }) {
     if (!row || !matches) {
       throw new HttpError(401, '이메일 또는 비밀번호가 맞지 않아요.');
     }
-    res.json({ token: createToken(row.id, jwtSecret), user: toUser(row) });
+    res.json({
+      token: createToken({ userId: row.id, passwordHash: row.password_hash }, jwtSecret),
+      user: toUser(row),
+    });
   });
 
   return router;

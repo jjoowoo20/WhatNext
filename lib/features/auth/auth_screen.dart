@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/api_client.dart';
 import '../../widgets/primary_button.dart';
 import 'auth_controller.dart';
+import 'password_rules.dart';
 
 /// 로그인과 회원가입을 한 화면에서 전환한다. 성공하면 스스로 닫힌다.
 class AuthScreen extends StatefulWidget {
@@ -72,13 +73,6 @@ class _AuthScreenState extends State<AuthScreen> {
       ? null
       : '이메일 형식을 확인해 주세요.';
 
-  String? _validatePassword(String? value) {
-    final password = value ?? '';
-    if (password.isEmpty) return '비밀번호를 입력해 주세요.';
-    if (_isSignUp && password.length < 8) return '비밀번호는 8자 이상이어야 해요.';
-    return null;
-  }
-
   String? _validateNickname(String? value) =>
       (value ?? '').trim().isEmpty ? '닉네임을 입력해 주세요.' : null;
 
@@ -125,7 +119,9 @@ class _AuthScreenState extends State<AuthScreen> {
                   TextFormField(
                     controller: _password,
                     enabled: !_submitting,
-                    validator: _validatePassword,
+                    validator: _isSignUp
+                        ? validateNewPassword
+                        : validateExistingPassword,
                     obscureText: true,
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _submit(),

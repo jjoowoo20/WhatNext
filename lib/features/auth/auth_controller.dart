@@ -64,6 +64,30 @@ class AuthController extends ChangeNotifier {
     _set(AuthStatus.signedOut);
   }
 
+  /// 다른 기기의 로그인은 풀리고 이 기기만 이어진다. 실패하면 [ApiException]을 던진다.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final json = await authorized(
+      (token) => _api.put(
+        '/me/password',
+        token: token,
+        body: {'currentPassword': currentPassword, 'newPassword': newPassword},
+      ),
+    );
+    await _signIn(json);
+  }
+
+  /// 서버의 모든 데이터를 지우고 로그아웃한다. 실패하면 [ApiException]을 던진다.
+  Future<void> deleteAccount({required String password}) async {
+    await authorized(
+      (token) =>
+          _api.post('/me/deletion', token: token, body: {'password': password}),
+    );
+    await logout();
+  }
+
   /// 저장된 토큰으로 요청한다. 토큰이 만료됐으면 로그아웃하고 오류를 그대로 던진다.
   Future<T> authorized<T>(Future<T> Function(String token) request) async {
     final token = await _tokenStore.read();
@@ -79,7 +103,11 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> _authenticate(String path, Map<String, dynamic> body) async {
-    final json = await _api.post(path, body: body);
+    await _signIn(await _api.post(path, body: body));
+  }
+
+  /// 서버가 새로 준 토큰을 저장하고 로그인 상태로 바꾼다.
+  Future<void> _signIn(Map<String, dynamic> json) async {
     await _tokenStore.write(json['token'] as String);
     _set(AuthStatus.signedIn, _parseUser(json));
   }
