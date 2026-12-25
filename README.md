@@ -1,8 +1,8 @@
 # WhatNext — 지금 뭐 하지?
 
-### 👉 [가입 없이 바로 체험하기](https://whatnext-ani2.onrender.com/?demo)
+### 🔗 사이트: [https://whatnext-ani2.onrender.com](https://whatnext-ani2.onrender.com)
 
-기록과 통계가 채워진 임시 계정으로 시작합니다. 직접 가입해서 쓰려면 [whatnext-ani2.onrender.com](https://whatnext-ani2.onrender.com)으로 들어가세요.
+👉 **[가입 없이 바로 체험하기](https://whatnext-ani2.onrender.com/?demo)** (기록과 통계가 채워진 임시 계정으로 시작합니다)
 
 > 고민은 짧게, 즐거움은 길게.
 
