@@ -13,6 +13,7 @@ const pool = createPool(config.db);
 const app = createApp({
   pool,
   trustProxy: config.trustProxy,
+  version: config.version,
   jwtSecret: config.jwtSecret,
   searchPlaces: createKakaoPlaceSearch({ apiKey: config.kakaoRestApiKey }),
   photoStore: config.storesPhotosInDatabase

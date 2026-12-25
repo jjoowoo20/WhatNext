@@ -45,6 +45,7 @@ export function createApp({
   webRoot,
   trustProxy = 0,
   authLimit = 200,
+  version = null,
 }) {
   const app = express();
   app.set('trust proxy', trustProxy);
@@ -52,8 +53,10 @@ export function createApp({
   app.use(allowLocalWeb);
   app.use(express.json());
 
-  // 호스팅이 서버가 살아 있는지 확인하는 주소.
-  app.get('/healthz', (_req, res) => res.sendStatus(200));
+  // 호스팅이 서버가 살아 있는지 확인하는 주소. version으로 어떤 배포가 떠 있는지 알 수 있다.
+  app.get('/healthz', (_req, res) => {
+    res.json({ ok: true, version });
+  });
 
   app.use('/auth', limit(15, authLimit), authRouter({ pool, jwtSecret }));
 

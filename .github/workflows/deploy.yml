@@ -1,5 +1,5 @@
 # main에 올라온 코드로 웹앱을 빌드해, 서버와 함께 deploy 브랜치에 올린다.
-# 호스팅(Render)은 deploy 브랜치를 보고 자동으로 다시 배포한다.
+# 그다음 호스팅(Render)에 다시 배포하라고 알린다.
 name: deploy
 
 on:
@@ -40,3 +40,13 @@ jobs:
           git add -A -f
           git commit -q -m "Deploy ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" deploy
+      # Render는 공개 주소로 연결돼 있어 푸시를 스스로 알지 못하므로 직접 알려준다.
+      - name: Tell Render to deploy
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK_URL 시크릿이 없어 사이트에 반영하지 않았습니다."
+            exit 0
+          fi
+          curl -fsS --retry 3 -X POST -o /dev/null "$DEPLOY_HOOK_URL"

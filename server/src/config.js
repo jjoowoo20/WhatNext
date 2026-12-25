@@ -15,6 +15,8 @@ export function loadConfig() {
     port: Number(process.env.PORT ?? 4100),
     // 앞에 있는 프록시 수. 접속자의 실제 주소로 요청 횟수를 세는 데 쓴다.
     trustProxy: Number(process.env.TRUST_PROXY ?? 0),
+    // Render가 배포한 커밋을 알려준다. 이 PC에서는 null이다.
+    version: process.env.RENDER_GIT_COMMIT ?? null,
     jwtSecret: required('JWT_SECRET'),
     storesPhotosInDatabase: process.env.PHOTO_STORAGE === 'database',
     // 없어도 장소 검색 외의 기능은 쓸 수 있다.
